@@ -1,0 +1,67 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-danu-orange: #dc5b22;
+  --color-danu-orange-dark: #b74317;
+  --color-danu-green: #8db755;
+  --color-danu-green-dark: #5d842d;
+  --color-danu-light-green: #d1e1a2;
+  --color-danu-cream: #fff6c7;
+  --color-danu-cream-deep: #f9eaa1;
+  --color-danu-yellow: #fbe576;
+  --color-danu-ink: #1c1c1c;
+  --color-danu-muted: #716d68;
+  --color-danu-red: #e45f54;
+  --color-danu-red-soft: #ffe2df;
+  --color-danu-red-dark: #94382f;
+
+  --max-width-danu: 80rem;
+  --shadow-danu: 0 6px 0 rgb(183 67 23 / 0.18);
+  --shadow-danu-lg: 0 18px 50px rgb(28 28 28 / 0.18);
+  --tracking-danu: 0.16em;
+}
+
+/* Font Poppins dimuat lewat next/font di layout.jsx */
+@theme inline {
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  * {
+    border-color: color-mix(in srgb, var(--color-danu-green) 30%, transparent);
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  ::selection {
+    background: var(--color-danu-yellow);
+    color: var(--color-danu-ink);
+  }
+}
+
+.checker-stripe {
+  background-color: var(--color-danu-light-green);
+  background-image: linear-gradient(90deg, var(--color-danu-green) 50%, transparent 50%);
+  background-size: 3rem 100%;
+}
+
+.hero-curve {
+  border-radius: 0 0 50% 50% / 0 0 28% 28%;
+}
+
+.modal-scrollbar {
+  scrollbar-color: var(--color-danu-green) var(--color-danu-cream);
+}
+
+/* Portal penjual memakai header & footer sendiri, jadi sembunyikan yang milik situs pembeli */
+.app-shell:has(.seller-shell) > header,
+.app-shell:has(.seller-shell) > footer {
+  display: none;
+}
+
+.app-shell:has(.seller-shell) > main {
+  display: flex;
+  min-height: 100vh;
+}

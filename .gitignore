@@ -1,0 +1,24 @@
+# dependencies
+node_modules/
+
+# build output
+.next/
+out/
+dist/
+build/
+.cache/
+*.tsbuildinfo
+
+
+# environment
+.env*
+!.env.example
+
+# data lokal (database SQLite & file unggahan)
+*.db
+*.db-journal
+/media/
+
+# logs
+*.log
+logs/

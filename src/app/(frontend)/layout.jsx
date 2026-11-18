@@ -1,0 +1,35 @@
+import { Poppins } from 'next/font/google'
+import { SiteFooter, SiteHeader } from '@/components/SiteChrome'
+import './styles.css'
+
+const poppins = Poppins({
+  display: 'swap',
+  subsets: ['latin'],
+  variable: '--font-poppins',
+  weight: ['400', '500', '600', '700', '900'],
+})
+
+const title = 'Danucuan'
+const description = 'Marketplace danusan mahasiswa Universitas Mercu Buana'
+
+export const metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
+  title,
+  description,
+  icons: { icon: '/favicon.svg' },
+  openGraph: { title, description },
+}
+
+export default function RootLayout({ children }) {
+  return (
+    <html lang="id" className={poppins.variable}>
+      <body className="min-h-screen bg-danu-cream text-danu-ink antialiased">
+        <div className="app-shell flex min-h-screen flex-col" id="root">
+          <SiteHeader />
+          <main className="flex-1">{children}</main>
+          <SiteFooter />
+        </div>
+      </body>
+    </html>
+  )
+}

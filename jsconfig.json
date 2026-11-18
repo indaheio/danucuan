@@ -1,0 +1,11 @@
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/*"],
+      "@payload-config": ["./src/payload.config.js"]
+    }
+  },
+  "include": ["src/**/*", "next.config.mjs"],
+  "exclude": ["node_modules"]
+}
