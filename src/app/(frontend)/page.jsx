@@ -52,7 +52,7 @@ export default async function HomePage() {
 
       <div className="checker-stripe h-5" />
 
-      <section className="px-5 py-20 md:px-8 lg:py-28" id="cara-kerja">
+      {/* <section className="px-5 py-20 md:px-8 lg:py-28" id="cara-kerja">
         <div className="mx-auto max-w-danu">
           <SectionHeading
             description="Tiga langkah sederhana untuk membeli maupun menjual danusan di lingkungan kampus."
@@ -64,7 +64,7 @@ export default async function HomePage() {
             <Steps items={sellerSteps} title="Untuk Penjual" />
           </div>
         </div>
-      </section>
+      </section> */}
 
       {featured.length > 0 && (
         <section className="px-5 pb-4 pt-4 md:px-8">

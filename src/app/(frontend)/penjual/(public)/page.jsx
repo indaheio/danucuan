@@ -4,23 +4,23 @@ import { Button, SectionHeading } from '@/components/ui'
 import { getProducts } from '@/lib/marketplace'
 import { categoryLabels, formatRupiah } from '@/lib/marketplace-shared'
 
-const steps = [
-  {
-    number: '01',
-    title: 'Buat etalasemu',
-    copy: 'Daftar akun penjual dengan identitas organisasi dan kontak WhatsApp aktif.',
-  },
-  {
-    number: '02',
-    title: 'Unggah produk',
-    copy: 'Tambahkan foto, harga, stok, kondisi, dan jadwal pengambilan produk.',
-  },
-  {
-    number: '03',
-    title: 'Kelola pesanan',
-    copy: 'Validasi kode buyer, siapkan pesanan, lalu perbarui progresnya.',
-  },
-]
+// const steps = [
+//   {
+//     number: '01',
+//     title: 'Buat etalasemu',
+//     copy: 'Daftar akun penjual dengan identitas organisasi dan kontak WhatsApp aktif.',
+//   },
+//   {
+//     number: '02',
+//     title: 'Unggah produk',
+//     copy: 'Tambahkan foto, harga, stok, kondisi, dan jadwal pengambilan produk.',
+//   },
+//   {
+//     number: '03',
+//     title: 'Kelola pesanan',
+//     copy: 'Validasi kode buyer, siapkan pesanan, lalu perbarui progresnya.',
+//   },
+// ]
 
 export default async function SellerHomePage() {
   const products = (await getProducts()).slice(0, 5)
@@ -62,7 +62,7 @@ export default async function SellerHomePage() {
         </div>
       </section>
       <div className="checker-stripe h-5" />
-
+{/* 
       <section className="px-5 py-20 md:px-8 lg:py-28" id="cara-kerja">
         <div className="mx-auto max-w-danu">
           <SectionHeading
@@ -85,7 +85,7 @@ export default async function SellerHomePage() {
             ))}
           </div>
         </div>
-      </section>
+      </section> */}
 
       <section className="px-5 pb-20 md:px-8 lg:pb-28">
         <div className="mx-auto max-w-danu">
