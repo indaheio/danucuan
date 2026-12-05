@@ -8,9 +8,13 @@ export default async function ProductsPage() {
     <div className="px-5 py-14 md:px-8 md:py-20">
       <div className="mx-auto max-w-danu">
         <SectionHeading
-          align="left"
-          description="Cari jajanan berdasarkan kategori, fakultas, dan status ketersediaan. Klik detail tanpa meninggalkan katalog."
-          eyebrow="Etalase Danucuan"
+        className="text-left"
+          description={
+            <>
+              <p>Cari jajanan berdasarkan kategori, fakultas, dan status ketersediaan.</p>
+              <p>Klik detail tanpa meninggalkan katalog.</p>
+            </>
+          }
           title="Temukan produk favoritmu"
         />
         <div className="mt-10">

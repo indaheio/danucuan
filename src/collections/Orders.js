@@ -6,9 +6,12 @@ import {
   sellerCanReadOrder,
   sellerOwnsOrder,
 } from '../access/appAccess.js'
+import { recordSale, releaseStock, reserveStock } from '../lib/stock.js'
 
 const immutable = { create: () => false, update: () => false }
 const sellerWorkflowAccess = ({ req }) => isAdminRequest(req) || isSellerAccountRequest(req)
+const MAX_PENDING_ORDERS_PER_BUYER = 5
+const idOf = (value) => (typeof value === 'object' && value !== null ? value.id : value)
 const normalizeWhatsApp = (value) => String(value ?? '').replace(/\D/g, '')
 const processingTransitions = {
   cancelled: [],
@@ -67,6 +70,9 @@ export const Orders = {
           return data
         }
         if (operation !== 'create') return data
+        if (req.user?.collection !== 'users') {
+          throw new Error('Masuk terlebih dahulu untuk membuat pesanan.')
+        }
 
         const productId =
           typeof data.product === 'object' && data.product !== null ? data.product.id : data.product
@@ -141,68 +147,75 @@ export const Orders = {
           data.buyerWhatsApp = guestWhatsApp
           data.buyerVerification = normalizeWhatsApp(guestWhatsApp)
         }
-        return data
-      },
-    ],
-    beforeChange: [
-      async ({ data, operation, req }) => {
-        if (operation !== 'create' || req.context.skipOrderInventory) return data
-        const productId =
-          typeof data.product === 'object' && data.product !== null ? data.product.id : data.product
-        const product = await req.payload.findByID({
-          collection: 'products',
-          depth: 0,
-          id: productId,
+
+        const pendingOrders = await req.payload.count({
+          collection: 'orders',
           overrideAccess: true,
           req,
-        })
-        const nextStock = product.stock - Number(data.quantity)
-        if (nextStock < 0) throw new Error('Stok produk tidak mencukupi.')
-        await req.payload.update({
-          collection: 'products',
-          data: {
-            status: nextStock === 0 ? 'sold-out' : product.status,
-            stock: nextStock,
+          where: {
+            and: [
+              { buyerVerification: { equals: data.buyerVerification } },
+              { status: { equals: 'pending' } },
+            ],
           },
-          id: product.id,
-          overrideAccess: true,
-          req,
         })
+        if (pendingOrders.totalDocs >= MAX_PENDING_ORDERS_PER_BUYER) {
+          throw new Error(
+            'Kamu masih punya terlalu banyak pesanan yang menunggu konfirmasi. Selesaikan dulu pesanan sebelumnya.',
+          )
+        }
         return data
       },
     ],
     afterChange: [
       async ({ doc, operation, req }) => {
-        if (operation !== 'update' || req.context.skipOrderInventory) return doc
-        const productId = typeof doc.product === 'object' ? doc.product.id : doc.product
+        if (req.context.skipOrderInventory) return doc
+        const productId = idOf(doc.product)
+
+        // Pesanan baru: kurangi stok secara atomik. Jika stok sudah habis (pesanan bersamaan),
+        // error dilempar sehingga transaksi pembuatan pesanan dibatalkan.
+        if (operation === 'create') {
+          const remaining = await reserveStock(req.payload, productId, doc.quantity)
+          if (remaining === 0) {
+            await req.payload.update({
+              collection: 'products',
+              data: { status: 'sold-out' },
+              id: productId,
+              overrideAccess: true,
+              req,
+            })
+          }
+          return doc
+        }
+
+        if (operation !== 'update') return doc
         const shouldRelease =
           !doc.stockReleased && (doc.status === 'invalid' || doc.processingStatus === 'cancelled')
         const shouldRecordSale =
           !doc.saleRecorded && doc.status === 'valid' && doc.processingStatus === 'completed'
         if (!shouldRelease && !shouldRecordSale) return doc
 
-        const product = await req.payload.findByID({
-          collection: 'products',
-          depth: 0,
-          id: productId,
-          overrideAccess: true,
-          req,
-        })
-        await req.payload.update({
-          collection: 'products',
-          data: shouldRelease
-            ? {
-                status:
-                  product.status === 'sold-out'
-                    ? (doc.productAvailabilitySnapshot ?? 'available')
-                    : product.status,
-                stock: product.stock + doc.quantity,
-              }
-            : { soldCount: (product.soldCount ?? 0) + doc.quantity },
-          id: product.id,
-          overrideAccess: true,
-          req,
-        })
+        if (shouldRelease) {
+          const remaining = await releaseStock(req.payload, productId, doc.quantity)
+          const product = await req.payload.findByID({
+            collection: 'products',
+            depth: 0,
+            id: productId,
+            overrideAccess: true,
+            req,
+          })
+          if (product.status === 'sold-out' && remaining > 0) {
+            await req.payload.update({
+              collection: 'products',
+              data: { status: doc.productAvailabilitySnapshot ?? 'available' },
+              id: productId,
+              overrideAccess: true,
+              req,
+            })
+          }
+        } else {
+          await recordSale(req.payload, productId, doc.quantity)
+        }
         await req.payload.update({
           collection: 'orders',
           context: { skipOrderInventory: true },

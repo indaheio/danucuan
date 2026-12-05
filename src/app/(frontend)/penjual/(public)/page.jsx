@@ -3,6 +3,7 @@ import { buyerSteps, sellerSteps, Steps } from '@/components/HowItWorks'
 import { Button, SectionHeading } from '@/components/ui'
 import { getProducts } from '@/lib/marketplace'
 import { categoryLabels, formatRupiah } from '@/lib/marketplace-shared'
+import { MascotBubble } from '@/components/MascotBubble'
 
 // const steps = [
 //   {
@@ -29,9 +30,9 @@ export default async function SellerHomePage() {
       <section className="hero-curve relative overflow-hidden bg-danu-green">
         <div className="mx-auto grid min-h-[38rem] max-w-danu items-center gap-10 px-5 pb-24 pt-16 md:grid-cols-[1fr_.72fr] md:px-8 lg:pb-32">
           <div className="relative z-10">
-            <p className="font-semibold text-sm uppercase tracking-danu text-danu-cream">
+            {/* <p className="font-semibold text-sm uppercase tracking-danu text-danu-cream">
               Portal Penjual Danucuan
-            </p>
+            </p> */}
             <h1 className="mt-4 max-w-3xl font-black text-4xl leading-[1.06] sm:text-5xl lg:text-7xl">
               Danusan lebih rapi, pesanan lebih mudah dikelola.
             </h1>
@@ -45,13 +46,11 @@ export default async function SellerHomePage() {
               </Button>
             </div>
           </div>
-          <div className="relative mx-auto">
-            <div className="absolute -left-8 top-10 -rotate-6 rounded-full bg-white px-5 py-3 font-bold shadow-danu">
-              SIAP JUALAN?
-            </div>
+          <div className="relative mx-auto flex flex-col items-center">
+            <MascotBubble>Jualan apa hari ini?</MascotBubble>
             <Image
               alt="Maskot bintang Danucuan menyambut penjual"
-              className="h-auto w-64 drop-shadow-2xl md:w-80"
+              className="h-auto w-52 drop-shadow-2xl sm:w-64 md:w-80"
               height={263}
               priority
               src="/assets/maskot.svg"
@@ -87,11 +86,10 @@ export default async function SellerHomePage() {
         </div>
       </section> */}
 
-      <section className="px-5 pb-20 md:px-8 lg:pb-28">
+      <section className="bg-danu-cream px-5 py-20 md:px-8 lg:py-28">
         <div className="mx-auto max-w-danu">
           <SectionHeading
             description="Panduan singkat untuk penjual dan pembeli, supaya pesanan berjalan lancar dari kedua sisi."
-            eyebrow="Tata cara penggunaan"
             title="Alur penjual dan pembeli"
           />
           <div className="mt-12 grid gap-6 lg:grid-cols-2">
@@ -101,11 +99,13 @@ export default async function SellerHomePage() {
         </div>
       </section>
 
+      <div className="checker-stripe h-5" />
+      
       <section className="bg-danu-cream-deep px-5 py-20 md:px-8 lg:py-28">
         <div className="mx-auto max-w-danu">
           <SectionHeading
             description="Lihat produk yang paling diminati sebagai inspirasi etalase danusanmu."
-            eyebrow="Inspirasi jualan"
+            // eyebrow="Inspirasi jualan"
             title="Top 5 produk kampus"
           />
           <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">

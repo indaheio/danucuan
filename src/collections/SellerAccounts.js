@@ -10,11 +10,14 @@ const createSellerProfile = async ({ doc, operation, req }) => {
       faculty: doc.faculty,
       name: doc.storeName,
       owner: doc.id,
-      slug: String(doc.storeName)
-        .toLowerCase()
-        .normalize('NFKD')
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/(^-|-$)/g, ''),
+      // Akhiran id menjamin slug tidak kosong (nama toko berisi emoji/huruf non-Latin) dan tidak bentrok.
+      slug: `${
+        String(doc.storeName)
+          .toLowerCase()
+          .normalize('NFKD')
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/(^-|-$)/g, '') || 'toko'
+      }-${String(doc.id).slice(0, 6)}`,
       whatsapp: doc.whatsapp,
     },
     draft: false,
@@ -28,7 +31,12 @@ const createSellerProfile = async ({ doc, operation, req }) => {
 export const SellerAccounts = {
   slug: 'seller-accounts',
   labels: { singular: 'Seller Account', plural: 'Seller Accounts' },
-  auth: true,
+  auth: {
+    // Harus sama dengan umur cookie sesi (7 hari); default Payload hanya 2 jam.
+    tokenExpiration: 60 * 60 * 24 * 7,
+    maxLoginAttempts: 8,
+    lockTime: 10 * 60 * 1000,
+  },
   access: {
     admin: ({ req }) => isAdminRequest(req),
     create: () => true,
@@ -50,6 +58,21 @@ export const SellerAccounts = {
     useAsTitle: 'storeName',
   },
   hooks: {
+    beforeValidate: [
+      ({ data, operation }) => {
+        if (!data) return data
+        if (typeof data.email === 'string') data.email = data.email.trim().toLowerCase()
+        if (operation === 'create' || data.password !== undefined) {
+          if (typeof data.password !== 'string' || data.password.length < 8) {
+            throw new Error('Kata sandi minimal 8 karakter.')
+          }
+        }
+        if (data.whatsapp && !/^[0-9+ -]{8,20}$/.test(String(data.whatsapp))) {
+          throw new Error('Nomor WhatsApp tidak valid.')
+        }
+        return data
+      },
+    ],
     afterChange: [createSellerProfile],
   },
   fields: [

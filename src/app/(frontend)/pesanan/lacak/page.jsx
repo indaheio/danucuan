@@ -7,8 +7,8 @@ export default function TrackOrderPage() {
       <div className="mx-auto max-w-3xl">
         <SectionHeading
           align="left"
-          description="Masukkan kode pesanan dan nomor WhatsApp yang digunakan saat checkout. Data harus cocok untuk membuka detail."
-          eyebrow="Tanpa akun"
+          description="Pantau perkembangan pesananmu dan lihat status terbaru hingga pesanan selesai diproses."
+          // eyebrow="Tanpa akun"
           title="Lacak Pesanan"
         />
         <div className="mt-10">

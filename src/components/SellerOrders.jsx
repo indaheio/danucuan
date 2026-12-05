@@ -147,8 +147,12 @@ export function SellerOrdersManager({ orders }) {
                 {order.buyerName} · {order.quantity} item · {formatRupiah(order.total)}
               </p>
             </div>
-            <div className="flex flex-wrap gap-2">
-              <Button href={`/penjual/pesanan/${order.id}`} tone="secondary">
+            <div className="flex flex-wrap items-end gap-3">
+              <Button
+                className="min-h-12"
+                href={`/penjual/pesanan/${order.id}`}
+                tone="secondary"
+              >
                 Lihat Detail
               </Button>
               <OrderStatusControls compact order={order} />

@@ -64,8 +64,11 @@ export function ReviewsSection({ productId }) {
                 </time>
               </div>
               <RatingStars className="mt-1" value={review.rating} />
-              {review.comment && (
-                <p className="mt-2 text-sm leading-6 text-danu-muted">{review.comment}</p>
+              {review.sellerReply && (
+                <div className="mt-3 rounded-xl bg-danu-cream p-3">
+                  <p className="font-semibold text-xs text-danu-orange">Balasan penjual</p>
+                  <p className="mt-1 text-sm leading-6 text-danu-muted">{review.sellerReply}</p>
+                </div>
               )}
             </li>
           ))}

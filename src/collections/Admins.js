@@ -12,7 +12,11 @@ export const Admins = {
   admin: {
     useAsTitle: 'email',
   },
-  auth: true,
+  auth: {
+    tokenExpiration: 60 * 60 * 24 * 7,
+    maxLoginAttempts: 8,
+    lockTime: 10 * 60 * 1000,
+  },
   fields: [],
   versions: false,
 }

@@ -57,3 +57,13 @@ export const sellerOwnsOrder = ({ req }) => {
   if (!isSellerAccountRequest(req) || !req.user) return false
   return { 'product.seller.owner': { equals: req.user.id } }
 }
+
+export const productsRead = ({ req }) => {
+  if (isAdminRequest(req)) return true
+  if (isSellerAccountRequest(req) && req.user) {
+    return {
+      or: [{ isActive: { equals: true } }, { 'seller.owner': { equals: req.user.id } }],
+    }
+  }
+  return { isActive: { equals: true } }
+}

@@ -8,6 +8,15 @@ import { Button, Field, StatusMessage } from '@/components/ui'
 import { formatRupiah } from '@/lib/marketplace-shared'
 import { buyerToSellerMessage, whatsappNumber } from '@/lib/whatsapp'
 
+function Row({ children, label }) {
+  return (
+    <div className="grid grid-cols-[6rem_1fr] gap-x-3 py-2 text-sm">
+      <span className="text-danu-muted">{label}</span>
+      <span className="break-words font-semibold">{children}</span>
+    </div>
+  )
+}
+
 export function OrderForm({ product, user }) {
   const [quantity, setQuantity] = useState(1)
   const [result, setResult] = useState(null)
@@ -24,39 +33,61 @@ export function OrderForm({ product, user }) {
       sellerName: result.order.sellerName,
       totalLabel: formatRupiah(result.order.total),
     })
+    const orderedAt = new Intl.DateTimeFormat('id-ID', {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+      timeZone: 'Asia/Jakarta',
+    }).format(new Date(result.at ?? Date.now()))
+
     return (
-      <div className="rounded-[2rem] border-3 border-danu-green bg-white p-6 text-center shadow-danu-lg md:p-10">
-        <div className="mx-auto grid size-20 place-items-center rounded-full bg-danu-light-green font-black text-3xl text-danu-green-dark">
-          ✓
-        </div>
-        <p className="mt-6 font-semibold text-xs uppercase tracking-danu text-danu-orange">
-          Pesanan berhasil dibuat
-        </p>
-        <h2 className="mt-3 font-black text-3xl">Simpan kode pesananmu</h2>
-        <div className="mx-auto mt-6 max-w-md rounded-3xl bg-danu-cream p-6">
-          <p className="text-sm text-danu-muted">Kode Pesanan</p>
-          <p className="mt-2 font-black text-3xl text-danu-orange">{result.order.code}</p>
-          <div className="mt-5 grid gap-2 text-left text-sm">
-            <p>
-              <span className="text-danu-muted">Produk:</span> {result.order.productName}
-            </p>
-            <p>
-              <span className="text-danu-muted">Jumlah:</span> {result.order.quantity}
-            </p>
-            <p>
-              <span className="text-danu-muted">Total:</span> {formatRupiah(result.order.total)}
+      <div className="w-full rounded-[2rem] border-3 border-danu-green bg-white p-6 shadow-danu-lg md:p-10">
+        <div className="flex items-center gap-4">
+          <div className="grid size-14 shrink-0 place-items-center rounded-full bg-danu-light-green font-black text-3xl text-danu-green-dark">
+            ✓
+          </div>
+          <div>
+            <h2 className="font-black text-2xl">Pesanan berhasil dibuat</h2>
+            <p className="mt-1 text-sm text-danu-muted">
+              Kirim kode ini ke penjual agar pesanan divalidasi.
             </p>
           </div>
         </div>
+
+        <div className="my-7 border-t-2 border-dashed border-danu-green" />
+
+        <div className="grid gap-x-12 gap-y-8 md:grid-cols-2">
+          <div>
+            <p className="mb-2 font-black text-lg">Detail pesanan</p>
+            <Row label="Kode">
+              <span className="font-black text-danu-orange">{result.order.code}</span>
+            </Row>
+            <Row label="Waktu">{orderedAt}</Row>
+            <Row label="Pembeli">{result.order.buyerName}</Row>
+            <Row label="Penjual">{result.order.sellerName}</Row>
+            <Row label="Status">
+              <span className="inline-block rounded-full bg-danu-yellow px-3 py-1 text-xs font-semibold text-danu-ink">
+                Menunggu konfirmasi
+              </span>
+            </Row>
+          </div>
+          <div>
+            <p className="mb-2 font-black text-lg">Detail produk</p>
+            <Row label="Produk">{result.order.productName}</Row>
+            <Row label="Jumlah">{result.order.quantity}</Row>
+            <Row label="Total">
+              <span className="font-black text-danu-orange">{formatRupiah(result.order.total)}</span>
+            </Row>
+          </div>
+        </div>
+
+        <div className="my-7 border-t-2 border-dashed border-danu-green" />
+
         <Button
-          className="mt-7 w-full sm:w-auto"
+          className="w-full"
           href={`https://wa.me/${whatsappNumber(result.order.sellerWhatsApp)}?text=${message}`}
         >
           Konfirmasi via WhatsApp
         </Button>
-        <p className="mt-4 text-xs leading-5 text-danu-muted">
-          Kirim kode ini kepada penjual agar pesanan dapat divalidasi.
-        </p>
       </div>
     )
   }
@@ -66,11 +97,21 @@ export function OrderForm({ product, user }) {
     formData.set('quantity', String(quantity))
     checkoutKey.current ??= crypto.randomUUID()
     formData.set('checkoutKey', checkoutKey.current)
-    startTransition(async () => setResult(await createOrderAction(formData)))
+    startTransition(async () => {
+      const response = await createOrderAction(formData)
+      setResult({ ...response, at: new Date().toISOString() })
+    })
   }
 
   return (
-    <form action={submit} className="grid gap-6">
+    <form action={submit} className="grid gap-5">
+      <div>
+        <h1 className="font-black text-3xl">Konfirmasi pesanan</h1>
+        <p className="mt-2 text-sm text-danu-muted">
+          Cek produk dan jumlahnya, lalu buat kode pesanan untuk dikirim ke penjual.
+        </p>
+      </div>
+
       <div className="flex gap-4 rounded-3xl border-2 border-danu-green bg-white p-4">
         <div className="relative size-24 shrink-0 overflow-hidden rounded-2xl bg-danu-light-green">
           <Image
@@ -140,9 +181,9 @@ export function OrderForm({ product, user }) {
         </div>
       )}
 
-      <div className="flex items-center justify-between rounded-3xl bg-danu-ink p-5 text-white">
-        <span className="text-sm text-white/70">Total pembayaran</span>
-        <strong className="font-black text-2xl text-danu-yellow">
+      <div className="flex items-center justify-between border-t-2 border-danu-light-green pt-4">
+        <span className="text-sm text-danu-muted">Total</span>
+        <strong className="font-black text-2xl text-danu-orange">
           {formatRupiah(product.price * quantity)}
         </strong>
       </div>

@@ -1,7 +1,9 @@
 'use server'
 
 import { getPayloadClient } from '@/lib/payload'
+import { RATE_LIMIT_MESSAGE, hitRateLimit } from '@/lib/rate-limit'
 import { sellerAuth } from '@/lib/seller-auth'
+import { revalidatePath } from 'next/cache'
 
 const facultyValues = [
   'desain-seni-kreatif',
@@ -33,6 +35,9 @@ export async function sellerLoginAction(_previous, formData) {
   if (!validEmail(email) || password.length < 8) {
     return { error: 'Masukkan email dan kata sandi yang valid.', ok: false }
   }
+  if ((await hitRateLimit('seller-login', { limit: 20, windowMs: 10 * 60 * 1000 })).limited) {
+    return { error: RATE_LIMIT_MESSAGE, ok: false }
+  }
   try {
     await sellerAuth.login(email, password)
     return { message: 'Berhasil masuk ke portal penjual.', ok: true }
@@ -57,6 +62,9 @@ export async function sellerRegisterAction(_previous, formData) {
   ) {
     return { error: 'Lengkapi seluruh data toko dengan benar.', ok: false }
   }
+  if ((await hitRateLimit('seller-register', { limit: 5, windowMs: 60 * 60 * 1000 })).limited) {
+    return { error: RATE_LIMIT_MESSAGE, ok: false }
+  }
   try {
     await sellerAuth.register({
       description,
@@ -77,6 +85,15 @@ export async function sellerLogoutAction() {
   return { message: 'Berhasil keluar.', ok: true }
 }
 
+/** Hapus foto dari Media (dan Vercel Blob) agar tidak menjadi file yatim. Kegagalan diabaikan. */
+async function deleteMedia(ids, user) {
+  if (!ids.length) return
+  const payload = await getPayloadClient()
+  await Promise.allSettled(
+    ids.map((id) => payload.delete({ collection: 'media', id, overrideAccess: false, user })),
+  )
+}
+
 async function uploadImages(formData, user) {
   const files = formData
     .getAll('images')
@@ -85,25 +102,31 @@ async function uploadImages(formData, user) {
   const payload = await getPayloadClient()
   const imageIds = []
 
-  for (const file of files) {
-    if (!file.type.startsWith('image/') || file.size > 4 * 1024 * 1024) {
-      throw new Error('Foto harus berupa gambar dengan ukuran maksimal 4 MB.')
+  try {
+    for (const file of files) {
+      if (!file.type.startsWith('image/') || file.size > 4 * 1024 * 1024) {
+        throw new Error('Foto harus berupa gambar dengan ukuran maksimal 4 MB.')
+      }
+      const buffer = Buffer.from(await file.arrayBuffer())
+      const payloadFile = {
+        data: buffer,
+        mimetype: file.type,
+        name: file.name,
+        size: file.size,
+      }
+      const media = await payload.create({
+        collection: 'media',
+        data: { alt: cleanText(formData.get('name'), 80) || 'Foto produk Danucuan' },
+        file: payloadFile,
+        overrideAccess: false,
+        user,
+      })
+      imageIds.push(media.id)
     }
-    const buffer = Buffer.from(await file.arrayBuffer())
-    const payloadFile = {
-      data: buffer,
-      mimetype: file.type,
-      name: file.name,
-      size: file.size,
-    }
-    const media = await payload.create({
-      collection: 'media',
-      data: { alt: cleanText(formData.get('name'), 80) || 'Foto produk Danucuan' },
-      file: payloadFile,
-      overrideAccess: false,
-      user,
-    })
-    imageIds.push(media.id)
+  } catch (error) {
+    // Jika satu foto gagal, foto yang sudah terunggah sebelumnya ikut dibersihkan.
+    await deleteMedia(imageIds, user)
+    throw error
   }
   return imageIds
 }
@@ -167,9 +190,10 @@ function productInput(formData) {
 export async function createSellerProductAction(_previous, formData) {
   const user = await sellerAuth.currentUser()
   if (!user) return { error: 'Silakan masuk kembali.', ok: false }
+  let images = []
   try {
     const input = productInput(formData)
-    const images = await uploadImages(formData, user)
+    images = await uploadImages(formData, user)
     if (!images.length) return { error: 'Unggah minimal satu foto produk.', ok: false }
     const payload = await getPayloadClient()
     await payload.create({
@@ -179,9 +203,9 @@ export async function createSellerProductAction(_previous, formData) {
         faculty: user.faculty,
         images,
         isActive: formData.get('isActive') === 'on',
+        // `seller` dan `faculty` ditimpa oleh hook enforceSellerOwnership; soldCount dikunci (admin saja).
         seller: '',
-        slug: `${slugify(input.name)}-${user.id.slice(0, 6)}`,
-        soldCount: 0,
+        slug: `${slugify(input.name) || 'produk'}-${user.id.slice(0, 6)}`,
       },
       draft: false,
       overrideAccess: false,
@@ -189,6 +213,8 @@ export async function createSellerProductAction(_previous, formData) {
     })
     return { message: 'Produk berhasil ditambahkan.', ok: true }
   } catch (error) {
+    // Produk gagal dibuat: hapus foto yang sudah terlanjur diunggah.
+    await deleteMedia(images, user)
     return {
       error: error instanceof Error ? error.message : 'Produk tidak dapat disimpan.',
       ok: false,
@@ -199,6 +225,7 @@ export async function createSellerProductAction(_previous, formData) {
 export async function updateSellerProductAction(productId, _previous, formData) {
   const user = await sellerAuth.currentUser()
   if (!user) return { error: 'Silakan masuk kembali.', ok: false }
+  let uploaded = []
   try {
     const input = productInput(formData)
     const payload = await getPayloadClient()
@@ -209,23 +236,32 @@ export async function updateSellerProductAction(productId, _previous, formData) 
       overrideAccess: false,
       user,
     })
-    const uploaded = await uploadImages(formData, user)
+    uploaded = await uploadImages(formData, user)
     const existingImages = (existing.images ?? []).map((image) =>
       typeof image === 'object' ? image.id : image,
     )
+    const combined = [...existingImages, ...uploaded]
+    const nextImages = uploaded.length ? combined.slice(-4) : existingImages
     await payload.update({
       collection: 'products',
       data: {
         ...input,
-        images: uploaded.length ? [...existingImages, ...uploaded].slice(-4) : existingImages,
+        images: nextImages,
         isActive: formData.get('isActive') === 'on',
       },
       id: productId,
       overrideAccess: false,
       user,
     })
+    // Foto lama yang tergeser keluar dari batas 4 foto dihapus agar tidak jadi file yatim.
+    await deleteMedia(
+      combined.filter((id) => !nextImages.includes(id)),
+      user,
+    )
     return { message: 'Perubahan produk tersimpan.', ok: true }
   } catch (error) {
+    // Update gagal: buang foto baru yang belum terpakai.
+    await deleteMedia(uploaded, user)
     return {
       error: error instanceof Error ? error.message : 'Produk tidak dapat diperbarui.',
       ok: false,
@@ -271,5 +307,29 @@ export async function updateSellerOrderAction(orderId, field, value) {
     return { message: 'Status pesanan diperbarui.', ok: true }
   } catch {
     return { error: 'Pesanan tidak dapat diperbarui.', ok: false }
+  }
+}
+
+export async function replyToReviewAction(reviewId, reply) {
+  const user = await sellerAuth.currentUser()
+  if (!user) return { error: 'Silakan masuk kembali.', ok: false }
+  const text = cleanText(reply, 400)
+  try {
+    const payload = await getPayloadClient()
+    await payload.update({
+      collection: 'reviews',
+      context: { skipRatingRefresh: true },
+      data: { sellerReply: text },
+      id: reviewId,
+      overrideAccess: false,
+      user,
+    })
+    revalidatePath('/penjual/ulasan')
+    return { message: text ? 'Balasan tersimpan.' : 'Balasan dihapus.', ok: true }
+  } catch (error) {
+    return {
+      error: error instanceof Error ? error.message : 'Balasan tidak dapat disimpan.',
+      ok: false,
+    }
   }
 }

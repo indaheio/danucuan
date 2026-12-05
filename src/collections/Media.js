@@ -65,6 +65,8 @@ export const Media = {
     ],
   },
   upload: {
+    // Hanya gambar raster. SVG/HTML sengaja tidak diizinkan (risiko XSS dari domain sendiri).
+    mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif'],
     // Foto disimpan di folder /media pada root proyek
     staticDir: path.resolve(dirname, '../../media'),
     modifyResponseHeaders: ({ headers }) => {

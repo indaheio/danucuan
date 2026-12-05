@@ -9,12 +9,12 @@ export default async function SellerOrdersPage() {
   if (!user) redirect('/penjual/masuk')
   const orders = await getSellerOrders(user)
   return (
-    <div className="px-5 py-12 md:px-8 md:py-16">
+    <div className="px-5 pt-2 pb-8 md:px-8 md:pt-3 md:pb-10">
       <div className="mx-auto max-w-danu">
         <SectionHeading
           align="left"
-          description="Pesanan buyer terdaftar maupun tamu muncul di sini selama produknya milik etalasemu."
-          eyebrow="Operasional"
+          description="Pantau seluruh pesanan terbaru dari pembeli, mulai dari pesanan yang masuk hingga proses penyelesaiannya."
+          // eyebrow="Operasional"
           title="Pesanan Masuk"
         />
         <div className="mt-10">

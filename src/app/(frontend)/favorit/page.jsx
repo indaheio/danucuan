@@ -13,8 +13,8 @@ export default async function FavoritesPage() {
       <div className="mx-auto max-w-danu">
         <SectionHeading
           align="left"
-          description={`Produk yang disimpan oleh ${user.name}. Hapus favorit atau buka detail untuk memesan.`}
-          eyebrow="Koleksi tersimpan"
+          description={`Temukan kembali produk-produk yang kamu sukai dan simpan untuk memudahkanmu melihatnya kapan saja.`}
+          // eyebrow="Koleksi tersimpan"
           title="Favorit Saya"
         />
         <div className="mt-10">

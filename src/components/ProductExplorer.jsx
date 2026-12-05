@@ -330,6 +330,7 @@ export function ProductExplorer({
     faculty !== 'all' ||
     status !== 'all' ||
     sort !== defaultSort
+    const extraActive = [faculty !== 'all', status !== 'all', Boolean(minPrice), Boolean(maxPrice)].filter(Boolean).length
   const resetFilters = () => {
     setQuery('')
     setCategory('all')
@@ -359,76 +360,23 @@ export function ProductExplorer({
 
   return (
     <>
-      {showFilters && (
-        <section className="mb-10 rounded-[2rem] border-2 border-danu-green bg-white p-5 shadow-danu md:p-7">
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+            {showFilters && (
+        <section className="mb-8 grid gap-4 rounded-[2rem] border-2 border-danu-green bg-white p-4 shadow-danu md:p-5">
+          <div className="grid gap-3 md:grid-cols-[1fr_14rem]">
             <div className="relative">
-              <SearchIcon className="pointer-events-none absolute left-4 top-[2.7rem] size-5 text-danu-muted" />
-              <Field
-                className="pl-12"
-                label="Cari produk"
+              <SearchIcon className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-danu-muted" />
+              <input
+                aria-label="Cari produk"
+                className="min-h-12 w-full rounded-2xl border-2 border-danu-light-green bg-white pl-12 pr-4 text-sm outline-none transition placeholder:text-danu-muted focus:border-danu-green"
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Nama produk atau penjual"
+                placeholder="Cari nama produk atau penjual"
                 type="search"
                 value={query}
               />
             </div>
-            <SelectField
-              label="Kategori"
-              onChange={(event) => setCategory(event.target.value)}
-              value={category}
-            >
-              <option value="all">Semua kategori</option>
-              {Object.entries(categoryLabels).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </SelectField>
-            <SelectField
-              label="Fakultas"
-              onChange={(event) => setFaculty(event.target.value)}
-              value={faculty}
-            >
-              <option value="all">Semua fakultas</option>
-              {Object.entries(facultyLabels).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </SelectField>
-            <SelectField
-              label="Status"
-              onChange={(event) => setStatus(event.target.value)}
-              value={status}
-            >
-              <option value="all">Semua status</option>
-              <option value="available">Tersedia</option>
-              <option value="preorder">Pre-Order</option>
-              <option value="sold-out">Habis</option>
-            </SelectField>
-          </div>
-          <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr]">
-            <Field
-              inputMode="numeric"
-              label="Harga minimum (Rp)"
-              min={0}
-              onChange={(event) => setMinPrice(event.target.value)}
-              placeholder="0"
-              type="number"
-              value={minPrice}
-            />
-            <Field
-              inputMode="numeric"
-              label="Harga maksimum (Rp)"
-              min={0}
-              onChange={(event) => setMaxPrice(event.target.value)}
-              placeholder="Tanpa batas"
-              type="number"
-              value={maxPrice}
-            />
-            <SelectField
-              label="Urutkan"
+            <select
+              aria-label="Urutkan"
+              className="min-h-12 w-full rounded-2xl border-2 border-danu-light-green bg-white px-4 text-sm outline-none transition focus:border-danu-green"
               onChange={(event) => setSort(event.target.value)}
               value={sort}
             >
@@ -437,22 +385,87 @@ export function ProductExplorer({
                   {label}
                 </option>
               ))}
-            </SelectField>
-            <div className="flex items-end">
-              <Button
-                className="w-full"
-                disabled={!hasActiveFilters}
+            </select>
+          </div>
+
+          <div aria-label="Kategori" className="flex gap-2 overflow-x-auto pb-1" role="group">
+            {[['all', 'Semua'], ...Object.entries(categoryLabels)].map(([value, label]) => (
+              <button
+                aria-pressed={category === value}
+                className={`shrink-0 rounded-full border-2 px-4 py-1.5 text-sm font-semibold transition ${
+                  category === value
+                    ? 'border-danu-orange bg-danu-orange text-white'
+                    : 'border-danu-light-green bg-white text-danu-ink hover:border-danu-green'
+                }`}
+                key={value}
+                onClick={() => setCategory(value)}
+                type="button"
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <details>
+            <summary className="cursor-pointer text-sm font-semibold text-danu-orange">
+              Filter lainnya{extraActive ? ` (${extraActive})` : ''}
+            </summary>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <SelectField
+                label="Fakultas"
+                onChange={(event) => setFaculty(event.target.value)}
+                value={faculty}
+              >
+                <option value="all">Semua fakultas</option>
+                {Object.entries(facultyLabels).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </SelectField>
+              <SelectField
+                label="Status"
+                onChange={(event) => setStatus(event.target.value)}
+                value={status}
+              >
+                <option value="all">Semua status</option>
+                <option value="available">Tersedia</option>
+                <option value="preorder">Pre-Order</option>
+                {/* <option value="sold-out">Habis</option> */}
+              </SelectField>
+              <Field
+                inputMode="numeric"
+                label="Harga minimum (Rp)"
+                min={0}
+                onChange={(event) => setMinPrice(event.target.value)}
+                placeholder="0"
+                type="number"
+                value={minPrice}
+              />
+              <Field
+                inputMode="numeric"
+                label="Harga maksimum (Rp)"
+                min={0}
+                onChange={(event) => setMaxPrice(event.target.value)}
+                placeholder="Tanpa batas"
+                type="number"
+                value={maxPrice}
+              />
+            </div>
+          </details>
+
+          <div className="flex items-center justify-between gap-3 text-sm text-danu-muted">
+            <p aria-live="polite">{filtered.length} produk ditemukan</p>
+            {hasActiveFilters && (
+              <button
+                className="font-semibold text-danu-orange hover:underline"
                 onClick={resetFilters}
-                tone="secondary"
                 type="button"
               >
                 Reset filter
-              </Button>
-            </div>
+              </button>
+            )}
           </div>
-          <p aria-live="polite" className="mt-5 text-sm text-danu-muted">
-            {filtered.length} produk ditemukan
-          </p>
         </section>
       )}
 

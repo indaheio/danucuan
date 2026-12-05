@@ -6,7 +6,8 @@ import { appAuth } from '@/lib/app-auth'
 export default async function LoginPage({ searchParams }) {
   const params = await searchParams
   const requested = typeof params.next === 'string' ? params.next : '/'
-  const nextPath = requested.startsWith('/') && !requested.startsWith('//') ? requested : '/'
+  // Hanya path internal; tolak '//', '/\\' (diperlakukan browser seperti '//') dan karakter kontrol.
+  const nextPath = /^\/(?![/\\])[^\r\n\t]*$/.test(requested) ? requested : '/'
   const user = await appAuth.currentUser()
   if (user) redirect(nextPath)
 
@@ -22,9 +23,9 @@ export default async function LoginPage({ searchParams }) {
             unoptimized
             width={217}
           />
-          <p className="mt-7 font-semibold text-xs uppercase tracking-danu text-danu-orange">
+          {/* <p className="mt-7 font-semibold text-xs uppercase tracking-danu text-danu-orange">
             Akun pembeli
-          </p>
+          </p> */}
           <h1 className="mt-3 font-black text-4xl leading-tight md:text-5xl">
             Simpan favorit dan pantau pesananmu.
           </h1>

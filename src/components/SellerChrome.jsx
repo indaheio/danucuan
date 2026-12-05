@@ -12,6 +12,7 @@ const portalLinks = [
   { href: '/penjual/dashboard', label: 'Dashboard' },
   { href: '/penjual/produk-saya', label: 'Produk Saya' },
   { href: '/penjual/pesanan', label: 'Pesanan Masuk' },
+  { href: '/penjual/ulasan', label: 'Ulasan' },
 ]
 
 export function SellerHeader({ portal = false }) {
@@ -31,11 +32,13 @@ export function SellerHeader({ portal = false }) {
             </Link>
           ))}
         </nav>
-        <div className="hidden lg:flex">
-          <Button href={portal ? '/penjual/produk/tambah' : '/penjual/masuk'} tone="secondary">
-            {portal ? 'Tambah Produk' : 'Mulai Berjualan'}
-          </Button>
-        </div>
+        {!portal && (
+          <div className="hidden lg:flex">
+            <Button href="/penjual/masuk" tone="secondary">
+              Mulai Berjualan
+            </Button>
+          </div>
+        )}
         <details className="group relative lg:hidden">
           <summary className="flex min-h-11 cursor-pointer list-none items-center rounded-full border-2 border-white px-4 font-semibold text-sm">
             Menu
@@ -50,12 +53,11 @@ export function SellerHeader({ portal = false }) {
                 {item.label}
               </Link>
             ))}
-            <Button
-              className="mt-2 w-full"
-              href={portal ? '/penjual/produk/tambah' : '/penjual/masuk'}
-            >
-              {portal ? 'Tambah Produk' : 'Mulai Berjualan'}
-            </Button>
+            {!portal && (
+              <Button className="mt-2 w-full" href="/penjual/masuk">
+                Mulai Berjualan
+              </Button>
+            )}
           </div>
         </details>
       </div>

@@ -25,6 +25,8 @@ export async function getSellerProducts(user) {
     overrideAccess: false,
     sort: '-createdAt',
     user,
+    // Akses baca produk bersifat publik, jadi filter kepemilikan harus eksplisit di sini.
+    where: { 'seller.owner': { equals: user.id } },
   })
   return result.docs.map(normalizeProduct).filter(Boolean)
 }
@@ -32,13 +34,17 @@ export async function getSellerProducts(user) {
 export async function getSellerProduct(user, id) {
   const payload = await getPayloadClient()
   try {
-    return await payload.findByID({
+    const result = await payload.find({
       collection: 'products',
       depth: 2,
-      id,
+      limit: 1,
       overrideAccess: false,
       user,
+      where: {
+        and: [{ id: { equals: id } }, { 'seller.owner': { equals: user.id } }],
+      },
     })
+    return result.docs[0] ?? null
   } catch {
     return null
   }

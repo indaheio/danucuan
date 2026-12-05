@@ -56,6 +56,13 @@ export function AuthForm({ nextPath }) {
               placeholder="Nama kamu"
               required
             />
+            <Field
+              label="Program studi"
+              maxLength={80}
+              name="prodi"
+              placeholder="Contoh: Teknik Informatika"
+              required
+            />
           </>
         )}
         <Field

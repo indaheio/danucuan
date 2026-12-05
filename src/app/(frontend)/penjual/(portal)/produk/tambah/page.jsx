@@ -7,12 +7,12 @@ export default async function AddSellerProductPage() {
   const user = await sellerAuth.currentUser()
   if (!user) redirect('/penjual/masuk')
   return (
-    <div className="px-5 py-12 md:px-8 md:py-16">
-      <div className="mx-auto max-w-5xl">
+    <div className="px-5 pt-2 pb-2 md:px-2 md:pt-3 md:pb-10">
+      <div className="mx-auto max-w-danu">
         <SectionHeading
           align="left"
           description="Lengkapi informasi yang dibutuhkan buyer untuk memahami dan memesan produkmu."
-          eyebrow="Produk baru"
+          // eyebrow="Produk baru"
           title="Tambahkan Produk"
         />
         <div className="mt-10">

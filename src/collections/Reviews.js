@@ -1,5 +1,10 @@
 import { revalidatePath, revalidateTag } from 'next/cache'
-import { appUserOwnsDocument, isAdminRequest, isAppUserRequest } from '../access/appAccess.js'
+import {
+  appUserOwnsDocument,
+  isAdminRequest,
+  isAppUserRequest,
+  isSellerAccountRequest,
+} from '../access/appAccess.js'
 
 const refreshProductRating = async (productId, req) => {
   const reviews = await req.payload.find({
@@ -20,7 +25,7 @@ const refreshProductRating = async (productId, req) => {
     overrideAccess: true,
     req,
   })
-  revalidateTag('danucuan-products', 'max')
+  revalidateTag('danucuan-products', { expire: 0 })
   revalidatePath('/')
   revalidatePath('/produk')
 }
@@ -28,6 +33,8 @@ const refreshProductRating = async (productId, req) => {
 const idOf = (value) => (typeof value === 'object' && value !== null ? value.id : value)
 
 const afterChange = async ({ doc, req }) => {
+  // Membalas ulasan tidak mengubah rating, jadi hitung ulang rating dilewati.
+  if (req.context?.skipRatingRefresh) return doc
   await refreshProductRating(idOf(doc.product), req)
   return doc
 }
@@ -37,6 +44,20 @@ const afterDelete = async ({ doc, req }) => {
   return doc
 }
 
+// Pembeli bisa mengubah ulasannya sendiri; penjual hanya bisa mengubah ulasan di produk miliknya
+// (dan hanya kolom balasan, lihat access di tiap field).
+const reviewsUpdate = (args) => {
+  const { req } = args
+  if (isAdminRequest(req)) return true
+  if (isSellerAccountRequest(req) && req.user) {
+    return { 'product.seller.owner': { equals: req.user.id } }
+  }
+  return appUserOwnsDocument('buyer')(args)
+}
+
+const sellerOrAdminOnly = ({ req }) => isSellerAccountRequest(req) || isAdminRequest(req)
+const notSeller = ({ req }) => !isSellerAccountRequest(req)
+
 export const Reviews = {
   slug: 'reviews',
   labels: { singular: 'Review', plural: 'Reviews' },
@@ -44,7 +65,7 @@ export const Reviews = {
     admin: ({ req }) => isAdminRequest(req),
     create: ({ req }) => isAppUserRequest(req),
     read: () => true,
-    update: appUserOwnsDocument('buyer'),
+    update: reviewsUpdate,
     delete: appUserOwnsDocument('buyer'),
   },
   admin: {
@@ -56,7 +77,18 @@ export const Reviews = {
   hooks: {
     beforeValidate: [
       async ({ data, operation, req }) => {
-        if (!data || operation !== 'create') return data
+        if (!data) return data
+        if (operation === 'update') {
+          if (data.sellerReply !== undefined) {
+            const reply = String(data.sellerReply ?? '')
+              .trim()
+              .slice(0, 400)
+            data.sellerReply = reply
+            data.sellerRepliedAt = reply ? new Date().toISOString() : null
+          }
+          return data
+        }
+        if (operation !== 'create') return data
         if (req.user?.collection !== 'users')
           throw new Error('Masuk sebagai pembeli untuk memberi ulasan.')
         const productId = idOf(data.product)
@@ -100,7 +132,14 @@ export const Reviews = {
     afterDelete: [afterDelete],
   },
   fields: [
-    { name: 'product', type: 'relationship', relationTo: 'products', required: true, index: true },
+    {
+      name: 'product',
+      type: 'relationship',
+      relationTo: 'products',
+      required: true,
+      index: true,
+      access: { update: notSeller },
+    },
     {
       name: 'buyer',
       type: 'relationship',
@@ -113,7 +152,27 @@ export const Reviews = {
       type: 'text',
       access: { create: () => false, update: () => false },
     },
-    { name: 'rating', type: 'number', required: true, min: 1, max: 5 },
-    { name: 'comment', type: 'textarea', maxLength: 400 },
+    {
+      name: 'rating',
+      type: 'number',
+      required: true,
+      min: 1,
+      max: 5,
+      access: { update: notSeller },
+    },
+    { name: 'comment', type: 'textarea', maxLength: 400, access: { update: notSeller } },
+    {
+      name: 'sellerReply',
+      type: 'textarea',
+      maxLength: 400,
+      admin: { description: 'Balasan penjual untuk ulasan ini.' },
+      access: { create: () => false, update: sellerOrAdminOnly },
+    },
+    {
+      name: 'sellerRepliedAt',
+      type: 'date',
+      admin: { readOnly: true },
+      access: { create: () => false, update: sellerOrAdminOnly },
+    },
   ],
 }

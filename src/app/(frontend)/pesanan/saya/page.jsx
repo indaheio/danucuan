@@ -34,8 +34,8 @@ export default async function MyOrdersPage() {
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <SectionHeading
             align="left"
-            description={`Pantau status semua pesanan milik ${user.name}.`}
-            eyebrow="Akun pembeli"
+            description={`Pantau perkembangan pesananmu dan lihat status terbaru hingga pesanan selesai diproses.`}
+            // eyebrow="Akun pembeli"
             title="Pesanan Saya"
           />
           <AccountActions />

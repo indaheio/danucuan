@@ -16,6 +16,7 @@ import { SellerAccounts } from './collections/SellerAccounts.js'
 import { Sellers } from './collections/Sellers.js'
 import { Tags } from './collections/Tags.js'
 import { Users } from './collections/Users.js'
+import { RateLimits } from './collections/RateLimits.js'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -40,7 +41,9 @@ export default buildConfig({
     Favorites,
     Orders,
     Reviews,
+    RateLimits,
   ],
+  
   db: postgresAdapter({
     pool: { connectionString: process.env.DATABASE_URI },
     // ID berupa string (UUID), karena kode aplikasi memperlakukan id sebagai string
@@ -61,6 +64,7 @@ export default buildConfig({
     }),
   ],
   upload: {
+    limits: { fileSize: 4 * 1024 * 1024 },
     transformers: [sharpTransformer()],
   },
 })

@@ -1,8 +1,8 @@
 import { revalidatePath, revalidateTag } from 'next/cache'
 import {
-  adminsOrPublicRead,
   isAdminRequest,
   isSellerAccountRequest,
+  productsRead,
   sellerOwnsProduct,
 } from '../access/appAccess.js'
 
@@ -92,7 +92,7 @@ export const Products = {
   labels: { singular: 'Product', plural: 'Products' },
   access: {
     create: ({ req }) => isAdminRequest(req) || isSellerAccountRequest(req),
-    read: adminsOrPublicRead,
+    read: productsRead,
     update: sellerOwnsProduct,
     delete: sellerOwnsProduct,
   },
@@ -155,7 +155,19 @@ export const Products = {
     },
     { name: 'seller', type: 'relationship', relationTo: 'sellers', required: true },
     { name: 'stock', type: 'number', required: true, min: 0, defaultValue: 0 },
-    { name: 'soldCount', type: 'number', required: true, min: 0, defaultValue: 0 },
+    {
+      name: 'soldCount',
+      type: 'number',
+      required: true,
+      min: 0,
+      defaultValue: 0,
+      admin: { description: 'Jumlah terjual (otomatis).', readOnly: true },
+      // Hanya admin (atau hook server dengan overrideAccess) yang boleh mengubah.
+      access: {
+        create: ({ req }) => isAdminRequest(req),
+        update: ({ req }) => isAdminRequest(req),
+      },
+    },
     {
       name: 'status',
       type: 'select',
