@@ -122,7 +122,7 @@ export function SellerProductForm({ faculty, product }) {
         name="preorderNote"
         placeholder="Contoh: Ambil Jumat jam 12.00"
       />
-      <div className="flex h-12 w-full items-center rounded-2xl border border-danu-green/40 bg-white px-4 py-0">
+      <div className="grid gap-4 rounded-3xl bg-danu-cream p-5 md:grid-cols-[1fr_auto] md:items-center">
         <Field
           accept="image/*"
           label={product ? 'Tambah foto produk' : 'Foto produk'}
