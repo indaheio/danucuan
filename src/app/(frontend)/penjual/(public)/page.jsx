@@ -41,9 +41,9 @@ export default async function SellerHomePage() {
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button href="/penjual/masuk">Mulai Berjualan</Button>
-              <Button href="#cara-kerja" tone="secondary">
+              {/* <Button href="#cara-kerja" tone="secondary">
                 Lihat Cara Kerja
-              </Button>
+              </Button> */}
             </div>
           </div>
           <div className="relative mx-auto flex flex-col items-center">
