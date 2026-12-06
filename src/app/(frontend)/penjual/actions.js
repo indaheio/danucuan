@@ -1,5 +1,6 @@
 'use server'
 
+import { CAMPUS_EMAIL_MESSAGE, isCampusEmail } from '@/lib/campus-email'
 import { getPayloadClient } from '@/lib/payload'
 import { RATE_LIMIT_MESSAGE, hitRateLimit } from '@/lib/rate-limit'
 import { sellerAuth } from '@/lib/seller-auth'
@@ -14,7 +15,6 @@ const facultyValues = [
 ]
 const categoryValues = ['makanan', 'minuman', 'camilan', 'dessert']
 const statusValues = ['available', 'preorder', 'sold-out']
-const conditionValues = ['fresh', 'ready-to-eat', 'packaged']
 const processingValues = ['waiting', 'processing', 'completed', 'cancelled']
 
 const cleanText = (value, maxLength) =>
@@ -35,6 +35,7 @@ export async function sellerLoginAction(_previous, formData) {
   if (!validEmail(email) || password.length < 8) {
     return { error: 'Masukkan email dan kata sandi yang valid.', ok: false }
   }
+  if (!isCampusEmail(email)) return { error: CAMPUS_EMAIL_MESSAGE, ok: false }
   if ((await hitRateLimit('seller-login', { limit: 20, windowMs: 10 * 60 * 1000 })).limited) {
     return { error: RATE_LIMIT_MESSAGE, ok: false }
   }
@@ -62,6 +63,7 @@ export async function sellerRegisterAction(_previous, formData) {
   ) {
     return { error: 'Lengkapi seluruh data toko dengan benar.', ok: false }
   }
+  if (!isCampusEmail(email)) return { error: CAMPUS_EMAIL_MESSAGE, ok: false }
   if ((await hitRateLimit('seller-register', { limit: 5, windowMs: 60 * 60 * 1000 })).limited) {
     return { error: RATE_LIMIT_MESSAGE, ok: false }
   }
@@ -138,7 +140,6 @@ function productInput(formData) {
   const stock = Number(formData.get('stock'))
   const category = cleanText(formData.get('category'), 30)
   const status = cleanText(formData.get('status'), 30)
-  const condition = cleanText(formData.get('condition'), 30)
   const preorderNote = cleanText(formData.get('preorderNote'), 100)
   const preorderOpen = formData.get('preorderOpen') === 'on'
   const deadlineRaw = cleanText(formData.get('preorderDeadline'), 25)
@@ -168,14 +169,12 @@ function productInput(formData) {
     !Number.isInteger(stock) ||
     stock < 0 ||
     !isOneOf(category, categoryValues) ||
-    !isOneOf(status, statusValues) ||
-    !isOneOf(condition, conditionValues)
+    !isOneOf(status, statusValues)
   ) {
-    throw new Error('Periksa nama, deskripsi, harga, stok, kategori, kondisi, dan ketersediaan.')
+    throw new Error('Periksa nama, deskripsi, harga, stok, kategori, dan ketersediaan.')
   }
   return {
     category,
-    condition,
     description,
     name,
     preorderDeadline,
@@ -203,8 +202,7 @@ export async function createSellerProductAction(_previous, formData) {
         faculty: user.faculty,
         images,
         isActive: formData.get('isActive') === 'on',
-        // `seller` dan `faculty` ditimpa oleh hook enforceSellerOwnership; soldCount dikunci (admin saja).
-        seller: '',
+        // `seller` dan `faculty` diisi oleh hook enforceSellerOwnership; soldCount dikunci (admin saja).
         slug: `${slugify(input.name) || 'produk'}-${user.id.slice(0, 6)}`,
       },
       draft: false,

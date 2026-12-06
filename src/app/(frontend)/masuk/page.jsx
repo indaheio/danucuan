@@ -23,14 +23,9 @@ export default async function LoginPage({ searchParams }) {
             unoptimized
             width={217}
           />
-          {/* <p className="mt-7 font-semibold text-xs uppercase tracking-danu text-danu-orange">
-            Akun pembeli
-          </p> */}
-          <h1 className="mt-3 font-black text-4xl leading-tight md:text-5xl">
-            Simpan favorit dan pantau pesananmu.
-          </h1>
+          <h1 className="mt-7 font-black text-4xl leading-tight md:text-5xl">Masuk atau Daftar</h1>
           <p className="mt-5 max-w-lg text-sm leading-7 text-danu-muted">
-            Masuk atau daftar dengan email untuk mengakses Favorit Saya dan riwayat Pesanan Saya.
+            Gunakan email Universitas Mercu Buana untuk masuk atau membuat akun baru.
           </p>
         </div>
         <AuthForm nextPath={nextPath} />

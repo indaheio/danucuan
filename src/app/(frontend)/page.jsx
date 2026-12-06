@@ -29,9 +29,6 @@ export default async function HomePage() {
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button href="/produk">Lihat Produk</Button>
-              <Button href="#cara-kerja" tone="secondary">
-                Cara Kerja
-              </Button>
             </div>
           </div>
           <div className="relative mx-auto flex flex-col items-center">

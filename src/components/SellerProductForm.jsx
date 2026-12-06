@@ -65,7 +65,7 @@ export function SellerProductForm({ faculty, product }) {
         name="description"
         required
       />
-      <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-5 md:grid-cols-3">
         <SelectField defaultValue={product?.category} label="Kategori" name="category" required>
           <option value="makanan">Makanan</option>
           <option value="minuman">Minuman</option>
@@ -80,11 +80,6 @@ export function SellerProductForm({ faculty, product }) {
           required
           type="number"
         />
-        <SelectField defaultValue={product?.condition ?? 'fresh'} label="Kondisi" name="condition">
-          <option value="fresh">Dibuat Segar</option>
-          <option value="ready-to-eat">Siap Saji</option>
-          <option value="packaged">Kemasan</option>
-        </SelectField>
         <SelectField
           defaultValue={product?.status ?? 'available'}
           label="Ketersediaan"

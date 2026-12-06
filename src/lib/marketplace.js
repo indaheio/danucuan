@@ -22,7 +22,6 @@ export function normalizeProduct(product) {
   return {
     category: product.category,
     clickCount: product.clickCount ?? 0,
-    condition: product.condition ?? 'fresh',
     createdAt: product.createdAt,
     description: product.description,
     faculty: product.faculty,

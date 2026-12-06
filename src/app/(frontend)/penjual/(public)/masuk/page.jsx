@@ -26,8 +26,8 @@ export default async function SellerLoginPage() {
             Etalase, stok, dan pesanan dalam satu tempat.
           </h1>
           <p className="mt-5 max-w-lg text-sm leading-7 text-danu-muted">
-            Daftar untuk membuat profil penjual baru. Profil organisasi yang sudah ada tetap aman
-            dan tidak akan diambil alih.
+            Masuk atau daftar dengan email Universitas Mercu Buana. Profil organisasi yang sudah ada
+            tetap aman dan tidak akan diambil alih.
           </p>
         </div>
         <SellerAuthForm />

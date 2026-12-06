@@ -185,6 +185,8 @@ export const Products = {
       name: 'condition',
       type: 'select',
       defaultValue: 'fresh',
+      // Tidak lagi dipakai di aplikasi. Field dibiarkan agar skema database tidak berubah.
+      admin: { hidden: true },
       options: [
         { label: 'Dibuat Segar', value: 'fresh' },
         { label: 'Siap Saji', value: 'ready-to-eat' },

@@ -1,4 +1,5 @@
 import { adminsOnly, isAdminRequest, isSellerAccountRequest } from '../access/appAccess.js'
+import { CAMPUS_EMAIL_MESSAGE, isCampusEmail } from '../lib/campus-email.js'
 
 const createSellerProfile = async ({ doc, operation, req }) => {
   if (operation !== 'create') return doc
@@ -59,9 +60,13 @@ export const SellerAccounts = {
   },
   hooks: {
     beforeValidate: [
-      ({ data, operation }) => {
+      ({ data, operation, req }) => {
         if (!data) return data
         if (typeof data.email === 'string') data.email = data.email.trim().toLowerCase()
+        // Akun penjual wajib memakai email kampus UMB (admin dikecualikan).
+        if (operation === 'create' && !isAdminRequest(req) && !isCampusEmail(data.email)) {
+          throw new Error(CAMPUS_EMAIL_MESSAGE)
+        }
         if (operation === 'create' || data.password !== undefined) {
           if (typeof data.password !== 'string' || data.password.length < 8) {
             throw new Error('Kata sandi minimal 8 karakter.')

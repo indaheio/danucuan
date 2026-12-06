@@ -4,6 +4,7 @@ import { useActionState, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { loginAction, registerAction } from '@/app/(frontend)/actions'
 import { Button, Field, StatusMessage } from '@/components/ui'
+import { CAMPUS_EMAIL_PATTERN } from '@/lib/campus-email'
 
 const initialState = { ok: false }
 
@@ -67,10 +68,12 @@ export function AuthForm({ nextPath }) {
         )}
         <Field
           autoComplete="email"
-          label="Email"
+          label="Email UMB"
           name="email"
-          placeholder={mode === 'register' ? 'nama@student.mercubuana.ac.id' : 'nama@email.com'}
+          pattern={CAMPUS_EMAIL_PATTERN}
+          placeholder="nama@student.mercubuana.ac.id"
           required
+          title="Gunakan email @mercubuana.ac.id atau @student.mercubuana.ac.id"
           type="email"
         />
         {mode === 'register' && (
@@ -84,8 +87,8 @@ export function AuthForm({ nextPath }) {
               placeholder="Contoh: 41524010001"
             />
             <p className="rounded-2xl bg-danu-cream px-4 py-3 text-xs leading-5 text-danu-muted">
-              Gunakan email kampus <strong>@mercubuana.ac.id</strong> atau isi NIM agar akunmu
-              berstatus <strong>terverifikasi mahasiswa</strong>.
+              Pendaftaran hanya untuk email kampus <strong>@mercubuana.ac.id</strong> atau{' '}
+              <strong>@student.mercubuana.ac.id</strong>.
             </p>
           </div>
         )}

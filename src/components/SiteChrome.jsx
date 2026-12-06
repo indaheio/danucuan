@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
+import { NavLink } from '@/components/NavLink'
 import { Button } from '@/components/ui'
 
 export function Brand({ href = '/' }) {
@@ -29,13 +30,9 @@ export function SiteHeader({ isLoggedIn = false }) {
 
         <nav aria-label="Navigasi utama" className="hidden items-center gap-1 lg:flex">
           {navItems.map((item) => (
-            <Link
-              className="rounded-full px-4 py-2 font-medium text-sm transition hover:bg-white/15 focus-visible:outline-3 focus-visible:outline-danu-yellow"
-              href={item.href}
-              key={item.href}
-            >
+            <NavLink href={item.href} key={item.href}>
               {item.label}
-            </Link>
+            </NavLink>
           ))}
         </nav>
 
@@ -63,13 +60,9 @@ export function SiteHeader({ isLoggedIn = false }) {
 
           <div className="absolute right-0 top-14 grid w-64 gap-1 rounded-3xl border-2 border-danu-orange bg-white p-3 text-danu-ink shadow-danu-lg">
             {navItems.map((item) => (
-              <Link
-                className="rounded-2xl px-4 py-3 font-medium hover:bg-danu-light-green"
-                href={item.href}
-                key={item.href}
-              >
+              <NavLink href={item.href} key={item.href} variant="mobile">
                 {item.label}
-              </Link>
+              </NavLink>
             ))}
 
             <Button className="mt-2 w-full" href="/penjual" tone="dark">

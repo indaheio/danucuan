@@ -1,16 +1,17 @@
 import Link from 'next/link'
+import { NavLink } from '@/components/NavLink'
 import { Brand } from '@/components/SiteChrome'
 import { Button } from '@/components/ui'
 
 const publicLinks = [
-  { href: '/penjual', label: 'Beranda Penjual' },
+  { href: '/penjual', label: 'Beranda Penjual', exact: true },
   { href: '/penjual/produk', label: 'Katalog' },
   { href: '/produk', label: 'Mode Pembeli' },
 ]
 
 const portalLinks = [
   { href: '/penjual/dashboard', label: 'Dashboard' },
-  { href: '/penjual/produk-saya', label: 'Produk Saya' },
+  { href: '/penjual/produk-saya', label: 'Produk Saya', also: ['/penjual/produk'] },
   { href: '/penjual/pesanan', label: 'Pesanan Masuk' },
   { href: '/penjual/ulasan', label: 'Ulasan' },
 ]
@@ -23,13 +24,9 @@ export function SellerHeader({ portal = false }) {
         <Brand href="/penjual" />
         <nav aria-label="Navigasi penjual" className="hidden items-center gap-1 lg:flex">
           {links.map((item) => (
-            <Link
-              className="rounded-full px-4 py-2 font-medium text-sm transition hover:bg-white/15 focus-visible:outline-3 focus-visible:outline-danu-yellow"
-              href={item.href}
-              key={item.href}
-            >
+            <NavLink also={item.also} exact={item.exact} href={item.href} key={item.href}>
               {item.label}
-            </Link>
+            </NavLink>
           ))}
         </nav>
         {!portal && (
@@ -45,13 +42,15 @@ export function SellerHeader({ portal = false }) {
           </summary>
           <div className="absolute right-0 top-14 grid w-64 gap-1 rounded-3xl border-2 border-danu-orange bg-white p-3 text-danu-ink shadow-danu-lg">
             {links.map((item) => (
-              <Link
-                className="rounded-2xl px-4 py-3 font-medium hover:bg-danu-light-green"
+              <NavLink
+                also={item.also}
+                exact={item.exact}
                 href={item.href}
                 key={item.href}
+                variant="mobile"
               >
                 {item.label}
-              </Link>
+              </NavLink>
             ))}
             {!portal && (
               <Button className="mt-2 w-full" href="/penjual/masuk">

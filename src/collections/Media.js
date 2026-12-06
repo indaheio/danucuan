@@ -25,20 +25,24 @@ export const Media = {
       type: 'relationship',
       relationTo: 'seller-accounts',
       index: true,
+      // Tidak memakai field-level access: akses ke field ini dijaga hook beforeValidate di bawah.
+      // (Access `create: admin saja` membuat owner yang diisi hook ikut terhapus, sehingga foto
+      // penjual tidak punya pemilik dan produk gagal disimpan.)
       admin: { position: 'sidebar' },
-      access: {
-        create: ({ req }) => isAdminRequest(req),
-        update: ({ req }) => isAdminRequest(req),
-      },
     },
     createFolderField({ relationTo: 'folders' }),
     createTagField({ relationTo: 'tags' }),
   ],
   hooks: {
-    beforeChange: [
+    beforeValidate: [
       ({ data, operation, req }) => {
-        if (operation === 'create' && isSellerAccountRequest(req) && req.user) {
-          data.owner = req.user.id
+        if (!data || isAdminRequest(req)) return data
+        if (isSellerAccountRequest(req) && req.user) {
+          // Penjual: pemilik selalu akun yang sedang masuk dan tidak bisa diubah.
+          if (operation === 'create') data.owner = req.user.id
+          else delete data.owner
+        } else {
+          delete data.owner
         }
         return data
       },

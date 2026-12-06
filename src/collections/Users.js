@@ -1,10 +1,8 @@
 import { isAdminRequest, isAppUserRequest } from '../access/appAccess.js'
 
-export const CAMPUS_EMAIL_DOMAINS = ['mercubuana.ac.id', 'student.mercubuana.ac.id']
-export const isCampusEmail = (email) =>
-  Boolean(
-    email && CAMPUS_EMAIL_DOMAINS.some((domain) => email.toLowerCase().endsWith(`@${domain}`)),
-  )
+import { CAMPUS_EMAIL_MESSAGE, isCampusEmail } from '../lib/campus-email.js'
+
+export { CAMPUS_EMAIL_DOMAINS, isCampusEmail } from '../lib/campus-email.js'
 export const isValidNim = (nim) => Boolean(nim && /^[0-9]{8,14}$/.test(nim))
 
 export const Users = {
@@ -35,9 +33,13 @@ export const Users = {
   hooks: {
     // Validasi di level collection supaya tidak bisa dilewati lewat REST API langsung.
     beforeValidate: [
-      ({ data, operation }) => {
+      ({ data, operation, req }) => {
         if (!data) return data
         if (typeof data.email === 'string') data.email = data.email.trim().toLowerCase()
+        // Akun pembeli wajib memakai email kampus UMB (admin dikecualikan).
+        if (operation === 'create' && !isAdminRequest(req) && !isCampusEmail(data.email)) {
+          throw new Error(CAMPUS_EMAIL_MESSAGE)
+        }
         if (typeof data.prodi === 'string') data.prodi = data.prodi.trim()
         if (operation === 'create' || data.password !== undefined) {
           if (typeof data.password !== 'string' || data.password.length < 8) {
