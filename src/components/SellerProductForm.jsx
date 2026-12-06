@@ -13,7 +13,7 @@ import { facultyLabels } from '@/lib/marketplace-shared'
 const initialState = { ok: false }
 
 const toWibInputValue = (iso) =>
-  new Date(new Date(iso).getTime() + 7 * 60 * 60 * 1000).toISOString().slice(0, 16)
+  new Date(new Date(iso).getTime() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10)
 
 export function SellerProductForm({ faculty, product }) {
   const router = useRouter()
@@ -110,9 +110,9 @@ export function SellerProductForm({ faculty, product }) {
         </label>
         <Field
           defaultValue={product?.preorderDeadline ? toWibInputValue(product.preorderDeadline) : ''}
-          label="Batas waktu PO (WIB)"
+          label="Batas tanggal PO"
           name="preorderDeadline"
-          type="datetime-local"
+          type="date"
         />
       </div>
       <Field
@@ -120,12 +120,12 @@ export function SellerProductForm({ faculty, product }) {
         label="Catatan pre-order / pengambilan"
         maxLength={100}
         name="preorderNote"
-        placeholder="Contoh: Ambil Jumat pukul 12.00"
+        placeholder="Contoh: Ambil Jumat jam 12.00"
       />
-      <div className="grid gap-4 rounded-3xl bg-danu-cream p-5 md:grid-cols-[1fr_auto] md:items-center">
+      <div className="flex h-12 w-full items-center rounded-2xl border border-danu-green/40 bg-white px-4 py-0">
         <Field
           accept="image/*"
-          label={product ? 'Tambah foto baru (opsional)' : 'Foto produk'}
+          label={product ? 'Tambah foto produk' : 'Foto produk'}
           multiple
           name="images"
           required={!product}
