@@ -68,11 +68,12 @@ export const Media = {
       },
     ],
   },
-  upload: {
+    upload: {
     // Hanya gambar raster. SVG/HTML sengaja tidak diizinkan (risiko XSS dari domain sendiri).
     mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif'],
-    // Foto disimpan di folder /media pada root proyek
-    staticDir: path.resolve(dirname, '../../media'),
+    // Lokal: folder /media di root proyek. Di Vercel filesystem read-only kecuali /tmp
+    // (foto asli tetap disimpan di Vercel Blob lewat plugin storage).
+    staticDir: process.env.VERCEL ? '/tmp/media' : path.resolve(dirname, '../../media'),
     modifyResponseHeaders: ({ headers }) => {
       headers.set('Cache-Control', 'public, max-age=3600, s-maxage=3600')
       return headers
