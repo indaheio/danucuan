@@ -97,22 +97,18 @@ export default async function OrderDetailsPage({ params }) {
                 </div>
                 <div>
                   <dt className="text-danu-muted">WhatsApp</dt>
-                  <dd className="mt-1 font-semibold">{order.sellerWhatsApp || '-'}</dd>
+                  <dd className="mt-1 font-semibold">{order.sellerWhatsApp}</dd>
                 </div>
               </dl>
             </div>
           </div>
           <div className="border-t-2 border-danu-light-green p-6 md:p-9">
-            {order.sellerWhatsApp ? (
-              <Button
-                className="w-full"
-                href={`https://wa.me/${whatsappNumber(order.sellerWhatsApp)}?text=${message}`}
-              >
-                Konfirmasi via WhatsApp
-              </Button>
-            ) : (
-              <p className="text-center text-sm text-danu-muted">Penjual belum mencantumkan nomor WhatsApp. Tunggu penjual menghubungimu.</p>
-            )}
+            <Button
+              className="w-full"
+              href={`https://wa.me/${whatsappNumber(order.sellerWhatsApp)}?text=${message}`}
+            >
+              Konfirmasi via WhatsApp
+            </Button>
           </div>
         </div>
       </div>

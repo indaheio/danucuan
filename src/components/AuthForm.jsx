@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { loginAction, registerAction } from '@/app/(frontend)/actions'
-import { Button, Field, ProdiSelect, StatusMessage } from '@/components/ui'
+import { Button, Field, StatusMessage } from '@/components/ui'
 
 const initialState = { ok: false }
 
@@ -56,7 +56,13 @@ export function AuthForm({ nextPath }) {
               placeholder="Nama kamu"
               required
             />
-            <ProdiSelect />
+            <Field
+              label="Program studi"
+              maxLength={80}
+              name="prodi"
+              placeholder="Contoh: Teknik Informatika"
+              required
+            />
           </>
         )}
         <Field
@@ -67,6 +73,16 @@ export function AuthForm({ nextPath }) {
           required
           type="email"
         />
+        {mode === 'register' && (
+          <Field
+            inputMode="numeric"
+            label="NIM (opsional)"
+            maxLength={14}
+            name="nim"
+            pattern="[0-9]{8,14}"
+            placeholder="Contoh: 41524010001"
+          />
+        )}
         <Field
           autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
           label="Kata sandi"

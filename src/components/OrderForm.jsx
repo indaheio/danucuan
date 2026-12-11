@@ -82,16 +82,12 @@ export function OrderForm({ product, user }) {
 
         <div className="my-7 border-t-2 border-dashed border-danu-green" />
 
-        {result.order.sellerWhatsApp ? (
-          <Button
-            className="w-full"
-            href={`https://wa.me/${whatsappNumber(result.order.sellerWhatsApp)}?text=${message}`}
-          >
-            Konfirmasi via WhatsApp
-          </Button>
-        ) : (
-          <p className="text-center text-sm text-danu-muted">Penjual belum mencantumkan nomor WhatsApp. Tunggu penjual menghubungimu.</p>
-        )}
+        <Button
+          className="w-full"
+          href={`https://wa.me/${whatsappNumber(result.order.sellerWhatsApp)}?text=${message}`}
+        >
+          Konfirmasi via WhatsApp
+        </Button>
       </div>
     )
   }
@@ -166,9 +162,8 @@ export function OrderForm({ product, user }) {
             <Field
               inputMode="tel"
               label="Nomor WhatsApp untuk pesanan"
-              maxLength={13}
               name="guestWhatsApp"
-              placeholder="08XX"
+              placeholder="08xxxxxxxxxx"
               required
             />
           )}
@@ -179,9 +174,8 @@ export function OrderForm({ product, user }) {
           <Field
             inputMode="tel"
             label="Nomor WhatsApp"
-            maxLength={13}
             name="guestWhatsApp"
-            placeholder="08XX"
+            placeholder="08xxxxxxxxxx"
             required
           />
         </div>

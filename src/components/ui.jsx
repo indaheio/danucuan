@@ -1,5 +1,4 @@
 import Link from 'next/link'
-import { PRODI_GROUPS, PRODI_OPTIONS } from '@/lib/prodi'
 
 const buttonTone = {
   dark: 'bg-danu-ink text-white hover:bg-black',
@@ -84,25 +83,4 @@ export function StatusMessage({ children, tone = 'info' }) {
     success: 'border-danu-green bg-danu-light-green text-danu-ink',
   }
   return <div className={`rounded-2xl border-2 px-4 py-3 text-sm ${tones[tone]}`}>{children}</div>
-}
-
-export function ProdiSelect({ defaultValue = '', label = 'Program studi', ...props }) {
-  const known = PRODI_OPTIONS.includes(defaultValue)
-  return (
-    <SelectField defaultValue={defaultValue} label={label} name="prodi" required {...props}>
-      <option disabled value="">
-        Pilih program studi
-      </option>
-      {defaultValue && !known && <option value={defaultValue}>{defaultValue}</option>}
-      {PRODI_GROUPS.map((group) => (
-        <optgroup key={group.faculty} label={group.faculty}>
-          {group.options.map((option) => (
-            <option key={option} value={option}>
-              {option}
-            </option>
-          ))}
-        </optgroup>
-      ))}
-    </SelectField>
-  )
 }

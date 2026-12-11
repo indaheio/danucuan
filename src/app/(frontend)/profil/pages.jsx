@@ -19,11 +19,21 @@ export default async function ProfilePage() {
           eyebrow="Akun"
           title="Profil Saya"
         />
+        <div className="mt-4">
+          <span
+            className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${
+              user.campusVerified ? 'bg-danu-light-green' : 'bg-danu-cream'
+            }`}
+          >
+            {user.campusVerified ? 'Terverifikasi mahasiswa' : 'Belum terverifikasi'}
+          </span>
+        </div>
         <div className="mt-6 rounded-[2rem] border-2 border-danu-green bg-white p-6 shadow-danu md:p-8">
           <ProfileForm
             user={{
               email: user.email,
               name: user.name ?? '',
+              nim: user.nim ?? '',
               prodi: user.prodi ?? '',
               whatsapp: user.whatsapp ?? '',
             }}

@@ -35,7 +35,7 @@ export const Sellers = {
         { label: 'Teknik', value: 'teknik' },
       ],
     },
-    { name: 'whatsapp', type: 'text', maxLength: 13 },
+    { name: 'whatsapp', type: 'text', required: true, maxLength: 20 },
     { name: 'description', type: 'textarea', maxLength: 300 },
     {
       name: 'owner',

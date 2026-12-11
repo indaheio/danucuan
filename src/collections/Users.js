@@ -1,9 +1,9 @@
 import { isAdminRequest, isAppUserRequest } from '../access/appAccess.js'
 
 import { isCampusEmail } from '../lib/campus-email.js'
-import { isValidProdi } from '../lib/prodi.js'
 
 export { CAMPUS_EMAIL_DOMAINS, isCampusEmail } from '../lib/campus-email.js'
+export const isValidNim = (nim) => Boolean(nim && /^[0-9]{8,14}$/.test(nim))
 
 export const Users = {
   slug: 'users',
@@ -33,7 +33,7 @@ export const Users = {
   hooks: {
     // Validasi di level collection supaya tidak bisa dilewati lewat REST API langsung.
     beforeValidate: [
-      ({ data, operation, originalDoc }) => {
+      ({ data, operation, req }) => {
         if (!data) return data
         if (typeof data.email === 'string') data.email = data.email.trim().toLowerCase()
         if (typeof data.prodi === 'string') data.prodi = data.prodi.trim()
@@ -46,12 +46,11 @@ export const Users = {
         if (operation === 'create' && !data.prodi) {
           throw new Error('Program studi wajib diisi.')
         }
-        // Nilai lama yang tidak diubah dibiarkan; nilai baru harus ada di daftar dropdown.
-        if (data.prodi && data.prodi !== originalDoc?.prodi && !isValidProdi(data.prodi)) {
-          throw new Error('Program studi tidak valid.')
+        if (data.whatsapp && !/^[0-9+ -]{8,20}$/.test(String(data.whatsapp))) {
+          throw new Error('Nomor WhatsApp tidak valid.')
         }
-        if (data.whatsapp && !/^[0-9+ -]{8,13}$/.test(String(data.whatsapp))) {
-          throw new Error('Nomor WhatsApp tidak valid (8-13 karakter).')
+        if (data.nim && !isValidNim(String(data.nim).replace(/\s/g, ''))) {
+          throw new Error('NIM harus berupa 8-14 digit angka.')
         }
         return data
       },
@@ -67,7 +66,13 @@ export const Users = {
     {
       name: 'whatsapp',
       type: 'text',
-      maxLength: 13,
+      maxLength: 20,
+    },
+    {
+      name: 'nim',
+      type: 'text',
+      maxLength: 14,
+      admin: { description: 'NIM mahasiswa (opsional, 8-14 digit).' },
     },
     {
       name: 'prodi',
@@ -79,12 +84,13 @@ export const Users = {
       name: 'campusVerified',
       type: 'checkbox',
       defaultValue: false,
-      admin: { readOnly: true, description: 'Otomatis: true jika memakai email kampus.' },
+      admin: { readOnly: true, description: 'Otomatis: email kampus atau NIM valid.' },
       hooks: {
         beforeChange: [
           ({ originalDoc, siblingData }) => {
             const email = siblingData.email ?? originalDoc?.email
-            return isCampusEmail(email)
+            const nim = String(siblingData.nim ?? originalDoc?.nim ?? '').replace(/\s/g, '')
+            return isCampusEmail(email) || isValidNim(nim)
           },
         ],
       },

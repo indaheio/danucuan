@@ -20,7 +20,7 @@ const cleanText = (value, maxLength) =>
   typeof value === 'string' ? value.trim().slice(0, maxLength) : ''
 const isOneOf = (value, values) => values.includes(value)
 const validEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
-const validWhatsApp = (value) => /^[0-9+ -]{8,13}$/.test(value)
+const validWhatsApp = (value) => /^[0-9+ -]{8,20}$/.test(value)
 const slugify = (value) =>
   value
     .toLowerCase()
@@ -49,12 +49,14 @@ export async function sellerRegisterAction(_previous, formData) {
   const storeName = cleanText(formData.get('storeName'), 80)
   const email = cleanText(formData.get('email'), 120).toLowerCase()
   const password = cleanText(formData.get('password'), 120)
+  const whatsapp = cleanText(formData.get('whatsapp'), 20)
   const faculty = cleanText(formData.get('faculty'), 40)
   const description = cleanText(formData.get('description'), 300)
   if (
     storeName.length < 2 ||
     !validEmail(email) ||
     password.length < 8 ||
+    !validWhatsApp(whatsapp) ||
     !isOneOf(faculty, facultyValues)
   ) {
     return { error: 'Lengkapi seluruh data toko dengan benar.', ok: false }
@@ -69,60 +71,11 @@ export async function sellerRegisterAction(_previous, formData) {
       faculty,
       password,
       storeName,
+      whatsapp,
     })
     return { message: 'Akun penjual berhasil dibuat.', ok: true }
   } catch {
     return { error: 'Akun tidak dapat dibuat. Email atau nama toko mungkin digunakan.', ok: false }
-  }
-}
-
-export async function updateSellerProfileAction(_previous, formData) {
-  const user = await sellerAuth.currentUser()
-  if (!user) return { error: 'Silakan masuk kembali.', ok: false }
-
-  const storeName = cleanText(formData.get('storeName'), 80)
-  const description = cleanText(formData.get('description'), 300)
-  const whatsapp = cleanText(formData.get('whatsapp'), 13)
-  if (storeName.length < 2) return { error: 'Nama toko minimal 2 karakter.', ok: false }
-  if (whatsapp && !validWhatsApp(whatsapp)) {
-    return { error: 'Nomor WhatsApp tidak valid (8-13 karakter).', ok: false }
-  }
-
-  try {
-    const payload = await getPayloadClient()
-    await payload.update({
-      collection: 'seller-accounts',
-      data: { description, storeName, whatsapp },
-      id: user.id,
-      overrideAccess: false,
-      user,
-    })
-    // Profil publik toko (dipakai katalog & pesanan) ikut diperbarui.
-    const profile = await payload.find({
-      collection: 'sellers',
-      depth: 0,
-      limit: 1,
-      overrideAccess: false,
-      user,
-      where: { owner: { equals: user.id } },
-    })
-    if (profile.docs[0]) {
-      await payload.update({
-        collection: 'sellers',
-        data: { description, name: storeName, whatsapp },
-        id: profile.docs[0].id,
-        overrideAccess: false,
-        user,
-      })
-    }
-    revalidatePath('/penjual', 'layout')
-    revalidatePath('/produk')
-    return { message: 'Profil toko tersimpan.', ok: true }
-  } catch (error) {
-    return {
-      error: error instanceof Error ? error.message : 'Profil toko tidak dapat disimpan.',
-      ok: false,
-    }
   }
 }
 

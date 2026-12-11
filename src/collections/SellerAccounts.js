@@ -67,8 +67,8 @@ export const SellerAccounts = {
             throw new Error('Kata sandi minimal 8 karakter.')
           }
         }
-        if (data.whatsapp && !/^[0-9+ -]{8,13}$/.test(String(data.whatsapp))) {
-          throw new Error('Nomor WhatsApp tidak valid (8-13 karakter).')
+        if (data.whatsapp && !/^[0-9+ -]{8,20}$/.test(String(data.whatsapp))) {
+          throw new Error('Nomor WhatsApp tidak valid.')
         }
         return data
       },
@@ -89,7 +89,7 @@ export const SellerAccounts = {
         { label: 'Teknik', value: 'teknik' },
       ],
     },
-    { name: 'whatsapp', type: 'text', maxLength: 13 },
+    { name: 'whatsapp', type: 'text', required: true, maxLength: 20 },
     { name: 'description', type: 'textarea', maxLength: 300 },
   ],
 }

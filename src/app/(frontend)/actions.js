@@ -3,7 +3,6 @@
 import { cookies } from 'next/headers'
 import { appAuth } from '@/lib/app-auth'
 import { getPayloadClient } from '@/lib/payload'
-import { isValidProdi } from '@/lib/prodi'
 import { RATE_LIMIT_MESSAGE, hitRateLimit } from '@/lib/rate-limit'
 import { bumpClickCount } from '@/lib/stock'
 
@@ -11,7 +10,7 @@ const cleanText = (value, maxLength) =>
   typeof value === 'string' ? value.trim().slice(0, maxLength) : ''
 
 const validEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
-const validWhatsApp = (value) => /^[0-9+ -]{8,13}$/.test(value)
+const validWhatsApp = (value) => /^[0-9+ -]{8,20}$/.test(value)
 
 export async function loginAction(_previous, formData) {
   const email = cleanText(formData.get('email'), 120).toLowerCase()
@@ -34,6 +33,7 @@ export async function registerAction(_previous, formData) {
   const name = cleanText(formData.get('name'), 80)
   const email = cleanText(formData.get('email'), 120).toLowerCase()
   const password = cleanText(formData.get('password'), 120)
+  const nim = cleanText(formData.get('nim'), 20).replace(/\s/g, '')
   const prodi = cleanText(formData.get('prodi'), 80)
   if (name.length < 2 || !validEmail(email) || password.length < 8) {
     return {
@@ -41,14 +41,17 @@ export async function registerAction(_previous, formData) {
       ok: false,
     }
   }
-  if (!isValidProdi(prodi)) {
-    return { error: 'Pilih program studi dari daftar.', ok: false }
+  if (prodi.length < 2) {
+    return { error: 'Program studi wajib diisi.', ok: false }
+  }
+  if (nim && !/^[0-9]{8,14}$/.test(nim)) {
+    return { error: 'NIM harus berupa 8-14 digit angka.', ok: false }
   }
   if ((await hitRateLimit('register', { limit: 10, windowMs: 60 * 60 * 1000 })).limited) {
     return { error: RATE_LIMIT_MESSAGE, ok: false }
   }
   try {
-    await appAuth.register({ email, name, password, prodi })
+    await appAuth.register({ email, name, nim: nim || undefined, password, prodi })
     return { message: 'Akun berhasil dibuat. Kamu sudah masuk.', ok: true }
   } catch {
     return { error: 'Akun tidak dapat dibuat. Email mungkin sudah digunakan.', ok: false }
@@ -61,11 +64,12 @@ export async function updateProfileAction(_previous, formData) {
 
   const name = cleanText(formData.get('name'), 80)
   const prodi = cleanText(formData.get('prodi'), 80)
-  const whatsapp = cleanText(formData.get('whatsapp'), 13)
+  const nim = cleanText(formData.get('nim'), 20).replace(/\s/g, '')
+  const whatsapp = cleanText(formData.get('whatsapp'), 20)
   if (name.length < 2) return { error: 'Nama minimal 2 karakter.', ok: false }
-  // Prodi lama (data sebelum dropdown) boleh tetap tersimpan selama tidak diubah.
-  if (prodi !== (user.prodi ?? '') && !isValidProdi(prodi)) {
-    return { error: 'Pilih program studi dari daftar.', ok: false }
+  if (prodi.length < 2) return { error: 'Program studi wajib diisi.', ok: false }
+  if (nim && !/^[0-9]{8,14}$/.test(nim)) {
+    return { error: 'NIM harus berupa 8-14 digit angka.', ok: false }
   }
   if (whatsapp && !validWhatsApp(whatsapp)) {
     return { error: 'Nomor WhatsApp tidak valid.', ok: false }
@@ -78,7 +82,8 @@ export async function updateProfileAction(_previous, formData) {
       data: {
         name,
         prodi,
-        whatsapp,
+        ...(nim ? { nim } : {}),
+        ...(whatsapp ? { whatsapp } : {}),
       },
       id: user.id,
       overrideAccess: false,
@@ -136,7 +141,7 @@ export async function createOrderAction(formData) {
 
   const productId = cleanText(formData.get('productId'), 100)
   const quantity = Number(formData.get('quantity'))
-  const guestWhatsApp = cleanText(formData.get('guestWhatsApp'), 13)
+  const guestWhatsApp = cleanText(formData.get('guestWhatsApp'), 20)
   const checkoutKey = cleanText(formData.get('checkoutKey'), 80)
   if (!productId || !Number.isInteger(quantity) || quantity < 1 || quantity > 99) {
     return { error: 'Produk atau jumlah pesanan tidak valid.', ok: false }
@@ -202,7 +207,7 @@ export async function createOrderAction(formData) {
 
 export async function trackGuestOrderAction(_previous, formData) {
   const orderCode = cleanText(formData.get('orderCode'), 30).toUpperCase()
-  const buyerWhatsApp = cleanText(formData.get('buyerWhatsApp'), 13)
+  const buyerWhatsApp = cleanText(formData.get('buyerWhatsApp'), 20)
   const buyerVerification = buyerWhatsApp.replace(/\D/g, '')
   if (!/^DNC-[A-F0-9]{8}$/.test(orderCode) || !validWhatsApp(buyerWhatsApp)) {
     return { error: 'Masukkan kode pesanan dan nomor WhatsApp yang valid.', ok: false }
