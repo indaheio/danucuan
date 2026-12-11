@@ -35,6 +35,7 @@ export function GuestOrderTracker() {
         <Field
           inputMode="tel"
           label="Nomor WhatsApp pemesan"
+          maxLength={13}
           name="buyerWhatsApp"
           placeholder="Nomor yang dipakai saat memesan"
           required
@@ -82,22 +83,26 @@ export function GuestOrderTracker() {
             </div>
           </div>
           <div className="border-t-2 border-danu-light-green p-6 md:p-8">
-            <Button
-              className="w-full"
-              href={`https://wa.me/${whatsappNumber(order.sellerWhatsApp)}?text=${buyerToSellerMessage(
-                {
-                  buyerName: order.buyerName,
-                  buyerWhatsApp: order.buyerWhatsApp,
-                  code: order.code,
-                  productName: order.productName,
-                  quantity: order.quantity,
-                  sellerName: order.sellerName,
-                  totalLabel: formatRupiah(order.total),
-                },
-              )}`}
-            >
-              Hubungi Penjual via WhatsApp
-            </Button>
+            {order.sellerWhatsApp ? (
+              <Button
+                className="w-full"
+                href={`https://wa.me/${whatsappNumber(order.sellerWhatsApp)}?text=${buyerToSellerMessage(
+                  {
+                    buyerName: order.buyerName,
+                    buyerWhatsApp: order.buyerWhatsApp,
+                    code: order.code,
+                    productName: order.productName,
+                    quantity: order.quantity,
+                    sellerName: order.sellerName,
+                    totalLabel: formatRupiah(order.total),
+                  },
+                )}`}
+              >
+                Hubungi Penjual via WhatsApp
+              </Button>
+            ) : (
+              <p className="text-center text-sm text-danu-muted">Penjual belum mencantumkan nomor WhatsApp. Tunggu penjual menghubungimu.</p>
+            )}
           </div>
         </section>
       )}

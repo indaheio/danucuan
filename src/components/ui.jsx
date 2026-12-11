@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { fakul_GROUPS, fakul_OPTIONS } from '@/lib/fakul'
+import { PRODI_GROUPS, PRODI_OPTIONS } from '@/lib/prodi'
 
 const buttonTone = {
   dark: 'bg-danu-ink text-white hover:bg-black',
@@ -86,15 +86,15 @@ export function StatusMessage({ children, tone = 'info' }) {
   return <div className={`rounded-2xl border-2 px-4 py-3 text-sm ${tones[tone]}`}>{children}</div>
 }
 
-export function fakulSelect({ defaultValue = '', label = 'Fakultas', ...props }) {
-  const known = fakul_OPTIONS.includes(defaultValue)
+export function ProdiSelect({ defaultValue = '', label = 'Program studi', ...props }) {
+  const known = PRODI_OPTIONS.includes(defaultValue)
   return (
-    <SelectField defaultValue={defaultValue} label={label} name="fakul" required {...props}>
+    <SelectField defaultValue={defaultValue} label={label} name="prodi" required {...props}>
       <option disabled value="">
-        Pilih fakultas
+        Pilih program studi
       </option>
       {defaultValue && !known && <option value={defaultValue}>{defaultValue}</option>}
-      {fakul_GROUPS.map((group) => (
+      {PRODI_GROUPS.map((group) => (
         <optgroup key={group.faculty} label={group.faculty}>
           {group.options.map((option) => (
             <option key={option} value={option}>

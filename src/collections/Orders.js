@@ -124,13 +124,13 @@ export const Orders = {
         data.unitPrice = product.price
         data.total = product.price * quantity
         data.sellerName = seller.name
-        data.sellerWhatsApp = seller.whatsapp
+        data.sellerWhatsApp = seller.whatsapp ?? ''
         data.status = 'pending'
         data.processingStatus = 'waiting'
 
         if (req.user?.collection === 'users') {
           const buyerWhatsApp = String(req.user.whatsapp ?? data.guestWhatsApp ?? '').trim()
-          if (!/^[0-9+ -]{8,20}$/.test(buyerWhatsApp)) {
+          if (!/^[0-9+ -]{8,13}$/.test(buyerWhatsApp)) {
             throw new Error('Nomor WhatsApp wajib diisi untuk mengonfirmasi pesanan.')
           }
           data.buyer = req.user.id
@@ -140,7 +140,7 @@ export const Orders = {
         } else {
           const guestName = String(data.guestName ?? '').trim()
           const guestWhatsApp = String(data.guestWhatsApp ?? '').trim()
-          if (guestName.length < 2 || !/^[0-9+ -]{8,20}$/.test(guestWhatsApp)) {
+          if (guestName.length < 2 || !/^[0-9+ -]{8,13}$/.test(guestWhatsApp)) {
             throw new Error('Nama dan nomor WhatsApp tamu wajib diisi dengan benar.')
           }
           data.buyerName = guestName
@@ -255,7 +255,7 @@ export const Orders = {
       access: immutable,
     },
     { name: 'guestName', type: 'text', maxLength: 80, access: { update: () => false } },
-    { name: 'guestWhatsApp', type: 'text', maxLength: 20, access: { update: () => false } },
+    { name: 'guestWhatsApp', type: 'text', maxLength: 13, access: { update: () => false } },
     {
       name: 'buyerName',
       type: 'text',
@@ -331,7 +331,6 @@ export const Orders = {
     {
       name: 'sellerWhatsApp',
       type: 'text',
-      required: true,
       access: immutable,
     },
     {
