@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { loginAction, registerAction } from '@/app/(frontend)/actions'
-import { FakulSelect } from '@/components/FakulSelect'
+import { fakulSelect } from '@/components/FakulSelect'
 import { Button, Field, StatusMessage } from '@/components/ui'
 
 const initialState = { ok: false }
