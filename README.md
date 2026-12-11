@@ -37,7 +37,7 @@ Ada tiga peran dalam sistem:
 **Untuk pembeli**
 
 - Pencarian produk dengan filter kategori, fakultas, dan harga, serta pengurutan (terlaris, terbaru, harga, rating)
-- Favorit, riwayat pesanan, dan profil (nama, WhatsApp, NIM, prodi)
+- Favorit, riwayat pesanan, dan profil (nama, WhatsApp, NIM, fakul)
 - Pesan lewat akun atau sebagai tamu, lalu lacak pesanan tamu di `/pesanan/lacak`
 - Tombol konfirmasi ke penjual lewat WhatsApp dengan pesan yang sudah terisi otomatis
 - Ulasan dan rating, hanya untuk pembeli yang pesanannya sudah selesai

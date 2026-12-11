@@ -3,7 +3,7 @@
 import { useActionState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { updateProfileAction } from '@/app/(frontend)/actions'
-import { Button, Field, StatusMessage } from '@/components/ui'
+import { Button, Field, fakulSelect, StatusMessage } from '@/components/ui'
 
 export function ProfileForm({ user }) {
   const router = useRouter()
@@ -17,19 +17,12 @@ export function ProfileForm({ user }) {
     <form
       action={formAction}
       className="grid gap-5"
-      key={[user.name, user.prodi, user.nim, user.whatsapp].join('|')}
+      key={[user.name, user.fakul, user.nim, user.whatsapp].join('|')}
     >
       <Field defaultValue={user.email} disabled label="Email" readOnly />
       <div className="grid gap-5 sm:grid-cols-2">
         <Field defaultValue={user.name} label="Nama lengkap" name="name" required />
-        <Field
-          defaultValue={user.prodi}
-          label="Program studi"
-          maxLength={80}
-          name="prodi"
-          placeholder="Contoh: Teknik Informatika"
-          required
-        />
+        <fakulSelect defaultValue={user.fakul} />
         <Field
           defaultValue={user.nim}
           inputMode="numeric"
@@ -44,7 +37,7 @@ export function ProfileForm({ user }) {
           inputMode="tel"
           label="Nomor WhatsApp"
           name="whatsapp"
-          placeholder="08xxxxxxxxxx"
+          placeholder="08XX"
         />
       </div>
       {state.error && <StatusMessage tone="error">{state.error}</StatusMessage>}

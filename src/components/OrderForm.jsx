@@ -163,7 +163,7 @@ export function OrderForm({ product, user }) {
               inputMode="tel"
               label="Nomor WhatsApp untuk pesanan"
               name="guestWhatsApp"
-              placeholder="08xxxxxxxxxx"
+              placeholder="08XX"
               required
             />
           )}
@@ -175,7 +175,7 @@ export function OrderForm({ product, user }) {
             inputMode="tel"
             label="Nomor WhatsApp"
             name="guestWhatsApp"
-            placeholder="08xxxxxxxxxx"
+            placeholder="08XX"
             required
           />
         </div>

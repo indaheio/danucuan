@@ -34,7 +34,7 @@ export default async function ProfilePage() {
               email: user.email,
               name: user.name ?? '',
               nim: user.nim ?? '',
-              prodi: user.prodi ?? '',
+              fakul: user.fakul ?? '',
               whatsapp: user.whatsapp ?? '',
             }}
           />

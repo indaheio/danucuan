@@ -33,25 +33,25 @@ export async function registerAction(_previous, formData) {
   const name = cleanText(formData.get('name'), 80)
   const email = cleanText(formData.get('email'), 120).toLowerCase()
   const password = cleanText(formData.get('password'), 120)
-  const nim = cleanText(formData.get('nim'), 20).replace(/\s/g, '')
-  const prodi = cleanText(formData.get('prodi'), 80)
+  // const nim = cleanText(formData.get('nim'), 20).replace(/\s/g, '')
+  const fakul = cleanText(formData.get('fakul'), 80)
   if (name.length < 2 || !validEmail(email) || password.length < 8) {
     return {
       error: 'Lengkapi nama, email, dan kata sandi minimal 8 karakter.',
       ok: false,
     }
   }
-  if (prodi.length < 2) {
-    return { error: 'Program studi wajib diisi.', ok: false }
+  if (fakul.length < 2) {
+    return { error: 'Fakultas wajib diisi.', ok: false }
   }
-  if (nim && !/^[0-9]{8,14}$/.test(nim)) {
-    return { error: 'NIM harus berupa 8-14 digit angka.', ok: false }
-  }
+  // if (nim && !/^[0-9]{8,14}$/.test(nim)) {
+  //   return { error: 'NIM harus berupa 8-14 digit angka.', ok: false }
+  // }
   if ((await hitRateLimit('register', { limit: 10, windowMs: 60 * 60 * 1000 })).limited) {
     return { error: RATE_LIMIT_MESSAGE, ok: false }
   }
   try {
-    await appAuth.register({ email, name, nim: nim || undefined, password, prodi })
+    await appAuth.register({ email, name, nim: nim || undefined, password, fakul })
     return { message: 'Akun berhasil dibuat. Kamu sudah masuk.', ok: true }
   } catch {
     return { error: 'Akun tidak dapat dibuat. Email mungkin sudah digunakan.', ok: false }
@@ -63,14 +63,14 @@ export async function updateProfileAction(_previous, formData) {
   if (!user) return { error: 'Silakan masuk kembali.', ok: false }
 
   const name = cleanText(formData.get('name'), 80)
-  const prodi = cleanText(formData.get('prodi'), 80)
-  const nim = cleanText(formData.get('nim'), 20).replace(/\s/g, '')
-  const whatsapp = cleanText(formData.get('whatsapp'), 20)
+  const fakul = cleanText(formData.get('fakul'), 80)
+  // const nim = cleanText(formData.get('nim'), 20).replace(/\s/g, '')
+  const whatsapp = cleanText(formData.get('whatsapp'), 13)
   if (name.length < 2) return { error: 'Nama minimal 2 karakter.', ok: false }
-  if (prodi.length < 2) return { error: 'Program studi wajib diisi.', ok: false }
-  if (nim && !/^[0-9]{8,14}$/.test(nim)) {
-    return { error: 'NIM harus berupa 8-14 digit angka.', ok: false }
-  }
+  if (fakul.length < 2) return { error: 'Fakultas wajib diisi.', ok: false }
+  // if (nim && !/^[0-9]{8,14}$/.test(nim)) {
+  //   return { error: 'NIM harus berupa 8-14 digit angka.', ok: false }
+  // }
   if (whatsapp && !validWhatsApp(whatsapp)) {
     return { error: 'Nomor WhatsApp tidak valid.', ok: false }
   }
@@ -81,7 +81,7 @@ export async function updateProfileAction(_previous, formData) {
       collection: 'users',
       data: {
         name,
-        prodi,
+        fakul,
         ...(nim ? { nim } : {}),
         ...(whatsapp ? { whatsapp } : {}),
       },
@@ -141,7 +141,7 @@ export async function createOrderAction(formData) {
 
   const productId = cleanText(formData.get('productId'), 100)
   const quantity = Number(formData.get('quantity'))
-  const guestWhatsApp = cleanText(formData.get('guestWhatsApp'), 20)
+  const guestWhatsApp = cleanText(formData.get('guestWhatsApp'), 13)
   const checkoutKey = cleanText(formData.get('checkoutKey'), 80)
   if (!productId || !Number.isInteger(quantity) || quantity < 1 || quantity > 99) {
     return { error: 'Produk atau jumlah pesanan tidak valid.', ok: false }

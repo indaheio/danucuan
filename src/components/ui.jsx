@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { fakul_GROUPS, fakul_OPTIONS } from '@/lib/fakul'
 
 const buttonTone = {
   dark: 'bg-danu-ink text-white hover:bg-black',
@@ -83,4 +84,25 @@ export function StatusMessage({ children, tone = 'info' }) {
     success: 'border-danu-green bg-danu-light-green text-danu-ink',
   }
   return <div className={`rounded-2xl border-2 px-4 py-3 text-sm ${tones[tone]}`}>{children}</div>
+}
+
+export function fakulSelect({ defaultValue = '', label = 'Fakultas', ...props }) {
+  const known = fakul_OPTIONS.includes(defaultValue)
+  return (
+    <SelectField defaultValue={defaultValue} label={label} name="fakul" required {...props}>
+      <option disabled value="">
+        Pilih fakultas
+      </option>
+      {defaultValue && !known && <option value={defaultValue}>{defaultValue}</option>}
+      {fakul_GROUPS.map((group) => (
+        <optgroup key={group.faculty} label={group.faculty}>
+          {group.options.map((option) => (
+            <option key={option} value={option}>
+              {option}
+            </option>
+          ))}
+        </optgroup>
+      ))}
+    </SelectField>
+  )
 }

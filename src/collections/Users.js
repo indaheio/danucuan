@@ -36,15 +36,15 @@ export const Users = {
       ({ data, operation, req }) => {
         if (!data) return data
         if (typeof data.email === 'string') data.email = data.email.trim().toLowerCase()
-        if (typeof data.prodi === 'string') data.prodi = data.prodi.trim()
+        if (typeof data.fakul === 'string') data.fakul = data.fakul.trim()
         if (operation === 'create' || data.password !== undefined) {
           if (typeof data.password !== 'string' || data.password.length < 8) {
             throw new Error('Kata sandi minimal 8 karakter.')
           }
         }
         // Wajib saat daftar. Tidak dijadikan `required` di field agar akun lama tetap bisa login.
-        if (operation === 'create' && !data.prodi) {
-          throw new Error('Program studi wajib diisi.')
+        if (operation === 'create' && !data.fakul) {
+          throw new Error('Fakultas wajib diisi.')
         }
         if (data.whatsapp && !/^[0-9+ -]{8,20}$/.test(String(data.whatsapp))) {
           throw new Error('Nomor WhatsApp tidak valid.')
@@ -75,10 +75,10 @@ export const Users = {
       admin: { description: 'NIM mahasiswa (opsional, 8-14 digit).' },
     },
     {
-      name: 'prodi',
+      name: 'fakul',
       type: 'text',
       maxLength: 80,
-      admin: { description: 'Program studi mahasiswa.' },
+      admin: { description: 'Fakultas mahasiswa.' },
     },
     {
       name: 'campusVerified',

@@ -1,4 +1,3 @@
-
 'use client'
 
 import { useTransition } from 'react'
@@ -17,19 +16,24 @@ export function SellerPortalAccount({ name }) {
           Masuk sebagai <span className="font-bold text-danu-ink">{name}</span>
         </p>
 
-        <Button
-          disabled={pending}
-          onClick={() =>
-            startTransition(async () => {
-              await sellerLogoutAction()
-              router.replace('/penjual')
-              router.refresh()
-            })
-          }
-          tone="ghost"
-        >
-          {pending ? 'Keluar...' : 'Keluar'}
-        </Button>
+        <div className="flex items-center gap-1">
+          <Button href="/penjual/profil" tone="ghost">
+            Profil Toko
+          </Button>
+          <Button
+            disabled={pending}
+            onClick={() =>
+              startTransition(async () => {
+                await sellerLogoutAction()
+                router.replace('/penjual')
+                router.refresh()
+              })
+            }
+            tone="ghost"
+          >
+            {pending ? 'Keluar...' : 'Keluar'}
+          </Button>
+        </div>
       </div>
     </div>
   )

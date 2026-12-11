@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { loginAction, registerAction } from '@/app/(frontend)/actions'
-import { Button, Field, StatusMessage } from '@/components/ui'
+import { Button, Field, fakulSelect, StatusMessage } from '@/components/ui'
 
 const initialState = { ok: false }
 
@@ -56,13 +56,7 @@ export function AuthForm({ nextPath }) {
               placeholder="Nama kamu"
               required
             />
-            <Field
-              label="Program studi"
-              maxLength={80}
-              name="prodi"
-              placeholder="Contoh: Teknik Informatika"
-              required
-            />
+            <fakulSelect />
           </>
         )}
         <Field
@@ -74,14 +68,20 @@ export function AuthForm({ nextPath }) {
           type="email"
         />
         {mode === 'register' && (
-          <Field
-            inputMode="numeric"
-            label="NIM (opsional)"
-            maxLength={14}
-            name="nim"
-            pattern="[0-9]{8,14}"
-            placeholder="Contoh: 41524010001"
-          />
+          <div className="grid gap-2">
+            <Field
+              inputMode="numeric"
+              label="NIM (opsional)"
+              maxLength={14}
+              name="nim"
+              pattern="[0-9]{8,14}"
+              placeholder="Contoh: 41524010001"
+            />
+            <p className="rounded-2xl bg-danu-cream px-4 py-3 text-xs leading-5 text-danu-muted">
+              Isi NIM atau gunakan email <strong>@student.mercubuana.ac.id</strong> agar akunmu
+              terverifikasi sebagai mahasiswa.
+            </p>
+          </div>
         )}
         <Field
           autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
