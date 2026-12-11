@@ -1,50 +1,81 @@
 <p align="center">
-  <img src="./public/assets/logo.svg" alt="Danucuan Logo" width="184" height="184" />
+  <img src="./public/assets/logo.svg" alt="Logo Danucuan" width="160" height="160" />
 </p>
 
 <h1 align="center">Danucuan</h1>
 
 <p align="center">
-  <img alt="Next.js" src="https://img.shields.io/badge/Next.js-16.4.2-black?logo=next.js" />
+  Marketplace danusan mahasiswa Universitas Mercu Buana.<br />
+  Cari jajanan, pesan, lalu konfirmasi langsung ke penjual lewat WhatsApp.
+</p>
+
+<p align="center">
+  <img alt="Next.js" src="https://img.shields.io/badge/Next.js-16-black?logo=next.js" />
   <img alt="React" src="https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white" />
-  <img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-ES2023-F7DF1E?logo=javascript&logoColor=black" />
   <img alt="Payload CMS" src="https://img.shields.io/badge/Payload_CMS-4.0_beta-000000?logo=payloadcms&logoColor=white" />
   <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?logo=tailwindcss&logoColor=white" />
   <img alt="Postgres" src="https://img.shields.io/badge/Postgres-Neon-4169E1?logo=postgresql&logoColor=white" />
-  <img alt="Vercel" src="https://img.shields.io/badge/Vercel-000000?logo=vercel&logoColor=white" />
+  <img alt="Vercel" src="https://img.shields.io/badge/Deploy-Vercel-000000?logo=vercel&logoColor=white" />
 </p>
 
-Danucuan is a student food-and-snack marketplace for Universitas Mercu Buana, built with Next.js and Payload CMS. Buyers can search products, save favorites, place orders, and confirm them with sellers over WhatsApp, while sellers get their own portal to manage products, pre-orders, and sales reports.
+---
 
-## Features
+## Tentang
 
-- Product search with price filters and sorting (best selling, newest, price, rating)
-- Favorites, orders, and WhatsApp order confirmation
-- Reviews and ratings, limited to buyers with a completed order (one review per product)
-- Seller portal at `/penjual` with open/close pre-order and deadlines
-- Seller reports: best sellers, most clicked products, and click-to-sold conversion
-- Automatic student verification via campus email or valid student ID (NIM)
-- Featured and latest products on the home page
-- Admin panel at `/admin`
+**Danucuan** (danusan + cuan) mempertemukan mahasiswa yang berjualan makanan, minuman, camilan, dan dessert dengan sesama mahasiswa yang ingin membeli. Tidak ada pembayaran di dalam aplikasi. Pembeli membuat pesanan, lalu pesanan dikonfirmasi dan diselesaikan langsung bersama penjual lewat WhatsApp.
 
-## Stack
+Ada tiga peran dalam sistem:
 
-- Next.js `16.4.2` (App Router), React `19.3.x`, plain JavaScript (no TypeScript)
-- Payload CMS `4.0.0-beta.8` for backend, database layer, and admin panel
-- Postgres via `@payloadcms/db-postgres` (Neon recommended)
-- Vercel Blob (`@payloadcms/storage-vercel-blob`) for product photos, local `media/` folder in development
-- Tailwind CSS v4 + Poppins via `next/font`
-- sharp for image processing
-- Vercel for build and deploy
+| Peran       | Akses                | Yang bisa dilakukan                                                                 |
+| ----------- | -------------------- | ----------------------------------------------------------------------------------- |
+| **Pembeli** | `/`                  | Mencari produk, menyimpan favorit, memesan, melacak pesanan, dan memberi ulasan     |
+| **Penjual** | `/penjual`           | Mengelola produk, membuka/menutup pre-order, memproses pesanan, membaca ulasan      |
+| **Admin**   | `/admin`, `/laporan` | Mengelola seluruh data lewat panel Payload dan mengunduh laporan penjualan (CSV)    |
 
-## Local setup
+## Fitur
 
-### Requirements
+**Untuk pembeli**
 
-- Node.js 24.22.1+
-- pnpm 9+
+- Pencarian produk dengan filter kategori, fakultas, dan harga, serta pengurutan (terlaris, terbaru, harga, rating)
+- Favorit, riwayat pesanan, dan profil (nama, WhatsApp, NIM, prodi)
+- Pesan lewat akun atau sebagai tamu, lalu lacak pesanan tamu di `/pesanan/lacak`
+- Tombol konfirmasi ke penjual lewat WhatsApp dengan pesan yang sudah terisi otomatis
+- Ulasan dan rating, hanya untuk pembeli yang pesanannya sudah selesai
 
-### Install
+**Untuk penjual**
+
+- Portal terpisah dengan akun penjual sendiri (dashboard, produk saya, pesanan, ulasan)
+- Tambah dan edit produk dengan foto, stok, status (Tersedia, Pre-Order, Habis), dan kondisi (Dibuat Segar, Siap Saji, Kemasan)
+- Pre-order dengan tombol buka/tutup dan batas waktu (deadline)
+- Dua status pesanan: **validasi** (Menunggu Konfirmasi, Valid, Tidak Valid) dan **proses** (Menunggu Diproses, Diproses, Selesai, Dibatalkan)
+- Statistik produk: terlaris, paling sering diklik, dan konversi klik ke penjualan
+
+**Di balik layar**
+
+- Verifikasi mahasiswa otomatis lewat email kampus (`@mercubuana.ac.id` atau `@student.mercubuana.ac.id`) atau NIM yang valid
+- Stok dikurangi secara atomik saat pesanan dibuat, sehingga tidak bisa terjual melebihi stok. Stok dikembalikan jika pesanan batal
+- Pembatasan laju (rate limit) untuk login, registrasi, pemesanan, dan pelacakan pesanan. Datanya disimpan di database
+- Laporan penjualan admin yang hanya menghitung pesanan berstatus valid dan selesai, bisa difilter per penjual dan rentang tanggal, lalu diunduh sebagai CSV
+
+## Teknologi
+
+- [Next.js](https://nextjs.org) 16 (App Router) dan React 19, ditulis dengan JavaScript biasa (tanpa TypeScript)
+- [Payload CMS](https://payloadcms.com) `4.0.0-beta.8` untuk backend, lapisan database, autentikasi, dan panel admin
+- Postgres lewat `@payloadcms/db-postgres` (disarankan Neon), dengan ID bertipe UUID
+- Vercel Blob (`@payloadcms/storage-vercel-blob`) untuk foto produk
+- Tailwind CSS v4
+- sharp untuk pemrosesan gambar
+- oxfmt untuk format kode
+
+## Memulai
+
+### Prasyarat
+
+- Node.js `>= 24.22.1`
+- pnpm `9`, `10`, atau `11`
+- Database Postgres (misalnya dari [Neon](https://neon.tech))
+
+### Instalasi
 
 ```bash
 git clone https://github.com/indaheio/danucuan.git
@@ -52,68 +83,94 @@ cd danucuan
 pnpm install
 ```
 
-### Environment
+### Variabel lingkungan
 
-Create a `.env` file in the project root:
+Buat file `.env` di root proyek:
 
 ```env
 DATABASE_URI=postgresql://user:password@host/dbname?sslmode=require
-PAYLOAD_SECRET=your-long-random-string
+PAYLOAD_SECRET=isi-dengan-string-acak-yang-panjang
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+BLOB_READ_WRITE_TOKEN=
 ```
 
-| Variable                | Description                                                   | Required   |
-| ----------------------- | ------------------------------------------------------------- | ---------- |
-| `DATABASE_URI`          | Postgres connection string                                    | Yes        |
-| `PAYLOAD_SECRET`        | Long random string (e.g. `openssl rand -hex 32`)              | Yes        |
-| `NEXT_PUBLIC_SITE_URL`  | Public site URL, e.g. `https://danucuan.vercel.app`          | Production |
-| `BLOB_READ_WRITE_TOKEN` | Vercel Blob token for photo uploads                           | Production |
+| Variabel                | Fungsi                                                          | Wajib      |
+| ----------------------- | --------------------------------------------------------------- | ---------- |
+| `DATABASE_URI`          | Connection string Postgres                                      | Ya         |
+| `PAYLOAD_SECRET`        | String acak yang panjang, misalnya dari `openssl rand -hex 32`  | Ya         |
+| `NEXT_PUBLIC_SITE_URL`  | URL publik situs, misalnya `https://danucuan.vercel.app`        | Produksi   |
+| `BLOB_READ_WRITE_TOKEN` | Token Vercel Blob untuk unggah foto                             | Produksi   |
 
-Never commit `.env`.
+> Jangan pernah meng-commit file `.env`. File ini sudah masuk `.gitignore`.
+>
+> Tanpa `BLOB_READ_WRITE_TOKEN`, foto disimpan di folder `media/` lokal. Cara ini hanya cocok untuk pengembangan.
 
-### Run
+### Menjalankan
 
 ```bash
 pnpm dev
 ```
 
-- App: <http://localhost:3000>
-- Seller portal: <http://localhost:3000/penjual>
-- Admin panel: <http://localhost:3000/admin> (the first admin account is created on the signup screen)
+| Halaman       | URL                              |
+| ------------- | -------------------------------- |
+| Situs pembeli | http://localhost:3000            |
+| Portal penjual | http://localhost:3000/penjual    |
+| Panel admin   | http://localhost:3000/admin      |
+| Laporan admin | http://localhost:3000/laporan    |
+
+Saat pertama kali membuka `/admin`, kamu akan diminta membuat akun admin pertama.
 
 ## Database
 
-There are no migration files. Payload pushes the schema to Postgres automatically in development, so run `pnpm dev` once against your database before the first production build. Without this, `pnpm build` fails with `relation "products" does not exist`.
+Proyek ini tidak memakai file migrasi. Payload mendorong (push) skema ke Postgres secara otomatis saat mode pengembangan. Jadi, jalankan `pnpm dev` sekali terhadap database yang akan dipakai sebelum build produksi pertama. Jika tidak, `pnpm build` akan gagal dengan galat `relation "products" does not exist`.
 
-## Deploy (Vercel)
+## Deploy ke Vercel
 
-1. Create a Postgres database (Neon via Vercel Storage works). Vercel exposes it as `DATABASE_URL`, so copy its value into a new `DATABASE_URI` variable.
-2. Run `pnpm dev` locally once with that `DATABASE_URI` and open `/admin` to create the tables.
-3. Push the code to GitHub (without `.env`) and import the repo in Vercel.
-4. Create a Blob store under Storage and connect it to the project. `BLOB_READ_WRITE_TOKEN` is added automatically.
-5. Add `DATABASE_URI`, `PAYLOAD_SECRET`, and `NEXT_PUBLIC_SITE_URL` under Environment Variables, then deploy.
+1. Buat database Postgres (Neon lewat Vercel Storage bisa dipakai). Vercel menyediakannya sebagai `DATABASE_URL`, jadi salin nilainya ke variabel baru bernama `DATABASE_URI`.
+2. Jalankan `pnpm dev` di lokal sekali dengan `DATABASE_URI` tersebut, lalu buka `/admin` agar tabel terbentuk.
+3. Push kode ke GitHub (tanpa `.env`) dan impor repositori di Vercel.
+4. Buat Blob store di menu Storage dan sambungkan ke proyek. `BLOB_READ_WRITE_TOKEN` akan ditambahkan otomatis.
+5. Isi `DATABASE_URI`, `PAYLOAD_SECRET`, dan `NEXT_PUBLIC_SITE_URL` di Environment Variables, lalu deploy.
 
-Photo uploads are limited to 4 MB per file and about 4.5 MB per request (Vercel limit).
+Unggah foto dibatasi 4 MB per file dan sekitar 4,5 MB per request (batas Vercel).
 
-## Scripts
+## Perintah
 
-- `pnpm dev` - Next.js dev server
-- `pnpm build` - production build
-- `pnpm start` - run the production build
-- `pnpm generate:importmap` - regenerate the admin panel import map
-- `pnpm payload` - Payload CLI
-- `pnpm format` - format code with oxfmt
+| Perintah                | Fungsi                                  |
+| ----------------------- | --------------------------------------- |
+| `pnpm dev`              | Menjalankan server pengembangan         |
+| `pnpm build`            | Build produksi                          |
+| `pnpm start`            | Menjalankan hasil build produksi        |
+| `pnpm generate:importmap` | Membuat ulang import map panel admin  |
+| `pnpm payload`          | Payload CLI                             |
+| `pnpm format`           | Merapikan kode dengan oxfmt             |
 
-## Project structure
+## Struktur proyek
 
 ```text
 src/
-├── access/          access rules (admin, buyer, seller)
+├── access/            aturan akses (admin, pembeli, penjual)
 ├── app/
-│   ├── (frontend)/  buyer site and seller portal
-│   └── (payload)/   admin panel and Payload API
-├── collections/     data schemas: Users, Products, Orders, Reviews, ...
-├── components/      UI components
-├── lib/             helpers (auth, product queries, formatting, WhatsApp)
-└── payload.config.js
-public/assets/       logo and mascot
+│   ├── (frontend)/    situs pembeli dan portal penjual
+│   │   ├── produk/        katalog dan pencarian
+│   │   ├── pesanan/       pesanan saya, detail, konfirmasi, lacak tamu
+│   │   ├── favorit/       produk favorit
+│   │   ├── penjual/       portal penjual (publik dan dashboard)
+│   │   └── laporan/       laporan penjualan admin + ekspor CSV
+│   └── (payload)/     panel admin dan API Payload (REST dan GraphQL)
+├── collections/       skema data: Users, SellerAccounts, Sellers, Products,
+│                      Orders, Reviews, Favorites, Media, Tags, Folders,
+│                      RateLimits, Admins
+├── components/        komponen UI
+├── lib/               helper (autentikasi, stok, rate limit, WhatsApp,
+│                      status pesanan, laporan, email kampus)
+└── payload.config.js  konfigurasi Payload
+public/assets/         logo dan maskot
 ```
+
+## Alur pesanan singkat
+
+1. Pembeli memilih produk dan mengisi jumlah, nama, serta nomor WhatsApp. Stok langsung dikurangi.
+2. Pembeli membuka WhatsApp penjual lewat tombol konfirmasi dengan pesan yang sudah terisi.
+3. Penjual memvalidasi pesanan (**Valid** atau **Tidak Valid**), lalu memprosesnya sampai **Selesai** atau **Dibatalkan**. Jika dibatalkan, stok dikembalikan.
+4. Setelah selesai, penjualan tercatat di statistik produk dan pembeli bisa memberi ulasan.

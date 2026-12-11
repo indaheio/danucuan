@@ -70,12 +70,12 @@ export function SellerAuthForm() {
         )}
         <Field
           autoComplete="email"
-          label="Email UMB"
+          label="Email"
           name="email"
           pattern={CAMPUS_EMAIL_PATTERN}
           placeholder="nama@student.mercubuana.ac.id"
           required
-          title="Gunakan email @mercubuana.ac.id atau @student.mercubuana.ac.id"
+          // title=""
           type="email"
         />
         <Field
