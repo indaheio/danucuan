@@ -3,7 +3,7 @@
 import { useActionState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { updateProfileAction } from '@/app/(frontend)/actions'
-import { ProdiSelect } from '@/components/ProdiSelect'
+import { FakulSelect } from '@/components/FakulSelect'
 import { Button, Field, StatusMessage } from '@/components/ui'
 import { WHATSAPP_MAX_DIGITS, WHATSAPP_PATTERN } from '@/lib/whatsapp'
 
@@ -24,7 +24,7 @@ export function ProfileForm({ user }) {
       <Field defaultValue={user.email} disabled label="Email" readOnly />
       <div className="grid gap-5 sm:grid-cols-2">
         <Field defaultValue={user.name} label="Nama lengkap" name="name" required />
-        <ProdiSelect defaultValue={user.prodi} />
+        <FakulSelect defaultValue={user.prodi} />
         <Field
           defaultValue={user.whatsapp}
           inputMode="numeric"

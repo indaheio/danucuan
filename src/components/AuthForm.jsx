@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { loginAction, registerAction } from '@/app/(frontend)/actions'
-import { ProdiSelect } from '@/components/ProdiSelect'
+import { FakulSelect } from '@/components/FakulSelect'
 import { Button, Field, StatusMessage } from '@/components/ui'
 
 const initialState = { ok: false }
@@ -57,7 +57,7 @@ export function AuthForm({ nextPath }) {
               placeholder="Nama kamu"
               required
             />
-            <ProdiSelect />
+            <FakulSelect />
           </>
         )}
         <Field

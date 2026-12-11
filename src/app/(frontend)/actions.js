@@ -5,7 +5,7 @@ import { appAuth } from '@/lib/app-auth'
 import { getPayloadClient } from '@/lib/payload'
 import { RATE_LIMIT_MESSAGE, hitRateLimit } from '@/lib/rate-limit'
 import { bumpClickCount } from '@/lib/stock'
-import { isValidProdi } from '@/lib/prodi'
+import { isValidFakul } from '@/lib/fakul'
 import { WHATSAPP_ERROR, cleanWhatsApp, isValidWhatsApp } from '@/lib/whatsapp'
 
 const cleanText = (value, maxLength) =>
@@ -43,7 +43,7 @@ export async function registerAction(_previous, formData) {
       ok: false,
     }
   }
-  if (!isValidProdi(prodi)) {
+  if (!isValidFakul(prodi)) {
     return { error: 'Pilih program studi dari daftar.', ok: false }
   }
   // if (prodi.length < 2) {
@@ -82,7 +82,7 @@ export async function updateProfileAction(_previous, formData) {
   const whatsapp = cleanWhatsApp(cleanText(formData.get('whatsapp'), 20))
   if (name.length < 2) return { error: 'Nama minimal 2 karakter.', ok: false }
   // Prodi lama (sebelum ada dropdown) tetap boleh disimpan apa adanya.
-  if (!isValidProdi(prodi) && prodi !== user.prodi) {
+  if (!isValidFakul(prodi) && prodi !== user.prodi) {
     return { error: 'Pilih program studi dari daftar.', ok: false }
   }
   if (whatsapp && !validWhatsApp(whatsapp)) {

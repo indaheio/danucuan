@@ -1,5 +1,5 @@
 import { SelectField } from '@/components/ui'
-import { fakulGroups, fakulOptions } from '@/lib/prodi'
+import { fakulGroups, fakulOptions } from '@/lib/fakul'
 
 export function fakulSelect({ defaultValue = '', label = 'Program studi', ...props }) {
   const legacyValue = defaultValue && !fakulOptions.includes(defaultValue) ? defaultValue : null

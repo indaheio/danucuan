@@ -9,4 +9,4 @@ export const fakulGroups = [
 
 export const fakulOptions = fakulGroups.flatMap((group) => group.programs)
 
-export const isValidProdi = (value) => fakulOptions.includes(value)
+export const isValidFakul = (value) => fakulOptions.includes(value)
