@@ -26,11 +26,11 @@
 
 Ada tiga peran dalam sistem:
 
-| Peran       | Akses                | Yang bisa dilakukan                                                                 |
-| ----------- | -------------------- | ----------------------------------------------------------------------------------- |
-| **Pembeli** | `/`                  | Mencari produk, menyimpan favorit, memesan, melacak pesanan, dan memberi ulasan     |
-| **Penjual** | `/penjual`           | Mengelola produk, membuka/menutup pre-order, memproses pesanan, membaca ulasan      |
-| **Admin**   | `/admin`, `/laporan` | Mengelola seluruh data lewat panel Payload dan mengunduh laporan penjualan (CSV)    |
+| Peran       | Akses                | Yang bisa dilakukan                                                              |
+| ----------- | -------------------- | -------------------------------------------------------------------------------- |
+| **Pembeli** | `/`                  | Mencari produk, menyimpan favorit, memesan, melacak pesanan, dan memberi ulasan  |
+| **Penjual** | `/penjual`           | Mengelola produk, membuka/menutup pre-order, memproses pesanan, membaca ulasan   |
+| **Admin**   | `/admin`, `/laporan` | Mengelola seluruh data lewat panel Payload dan mengunduh laporan penjualan (CSV) |
 
 ## Fitur
 
@@ -85,25 +85,12 @@ pnpm install
 
 ### Variabel lingkungan
 
-Buat file `.env` di root proyek:
-
-```env
-DATABASE_URI=postgresql://user:password@host/dbname?sslmode=require
-PAYLOAD_SECRET=isi-dengan-string-acak-yang-panjang
-NEXT_PUBLIC_SITE_URL=http://localhost:3000
-BLOB_READ_WRITE_TOKEN=
-```
-
-| Variabel                | Fungsi                                                          | Wajib      |
-| ----------------------- | --------------------------------------------------------------- | ---------- |
-| `DATABASE_URI`          | Connection string Postgres                                      | Ya         |
-| `PAYLOAD_SECRET`        | String acak yang panjang, misalnya dari `openssl rand -hex 32`  | Ya         |
-| `NEXT_PUBLIC_SITE_URL`  | URL publik situs, misalnya `https://danucuan.vercel.app`        | Produksi   |
-| `BLOB_READ_WRITE_TOKEN` | Token Vercel Blob untuk unggah foto                             | Produksi   |
-
-> Jangan pernah meng-commit file `.env`. File ini sudah masuk `.gitignore`.
->
-> Tanpa `BLOB_READ_WRITE_TOKEN`, foto disimpan di folder `media/` lokal. Cara ini hanya cocok untuk pengembangan.
+| Variabel                | Fungsi                                                         | Wajib    |
+| ----------------------- | -------------------------------------------------------------- | -------- |
+| `DATABASE_URI`          | Connection string Postgres                                     | Ya       |
+| `PAYLOAD_SECRET`        | String acak yang panjang, misalnya dari `openssl rand -hex 32` | Ya       |
+| `NEXT_PUBLIC_SITE_URL`  | URL publik situs, misalnya `https://danucuan.vercel.app`       | Produksi |
+| `BLOB_READ_WRITE_TOKEN` | Token Vercel Blob untuk unggah foto                            | Produksi |
 
 ### Menjalankan
 
@@ -111,12 +98,12 @@ BLOB_READ_WRITE_TOKEN=
 pnpm dev
 ```
 
-| Halaman       | URL                              |
-| ------------- | -------------------------------- |
-| Situs pembeli | http://localhost:3000            |
-| Portal penjual | http://localhost:3000/penjual    |
-| Panel admin   | http://localhost:3000/admin      |
-| Laporan admin | http://localhost:3000/laporan    |
+| Halaman        | URL                           |
+| -------------- | ----------------------------- |
+| Situs pembeli  | http://localhost:3000         |
+| Portal penjual | http://localhost:3000/penjual |
+| Panel admin    | http://localhost:3000/admin   |
+| Laporan admin  | http://localhost:3000/laporan |
 
 Saat pertama kali membuka `/admin`, kamu akan diminta membuat akun admin pertama.
 
@@ -136,14 +123,14 @@ Unggah foto dibatasi 4 MB per file dan sekitar 4,5 MB per request (batas Vercel)
 
 ## Perintah
 
-| Perintah                | Fungsi                                  |
-| ----------------------- | --------------------------------------- |
-| `pnpm dev`              | Menjalankan server pengembangan         |
-| `pnpm build`            | Build produksi                          |
-| `pnpm start`            | Menjalankan hasil build produksi        |
-| `pnpm generate:importmap` | Membuat ulang import map panel admin  |
-| `pnpm payload`          | Payload CLI                             |
-| `pnpm format`           | Merapikan kode dengan oxfmt             |
+| Perintah                  | Fungsi                               |
+| ------------------------- | ------------------------------------ |
+| `pnpm dev`                | Menjalankan server pengembangan      |
+| `pnpm build`              | Build produksi                       |
+| `pnpm start`              | Menjalankan hasil build produksi     |
+| `pnpm generate:importmap` | Membuat ulang import map panel admin |
+| `pnpm payload`            | Payload CLI                          |
+| `pnpm format`             | Merapikan kode dengan oxfmt          |
 
 ## Struktur proyek
 
