@@ -3,7 +3,7 @@
 import { useActionState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { updateProfileAction } from '@/app/(frontend)/actions'
-import { fakulSelect } from '@/components/FakulSelect'
+import { FakulSelect } from '@/components/FakulSelect'
 import { Button, Field, StatusMessage } from '@/components/ui'
 import { WHATSAPP_MAX_DIGITS, WHATSAPP_PATTERN } from '@/lib/whatsapp'
 

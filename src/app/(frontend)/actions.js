@@ -44,7 +44,7 @@ export async function registerAction(_previous, formData) {
     }
   }
   if (!isValidFakul(prodi)) {
-    return { error: 'Pilih program studi dari daftar.', ok: false }
+    return { error: 'Pilih fakultas dari daftar.', ok: false }
   }
   // if (prodi.length < 2) {
   //   return { error: 'Program studi wajib diisi.', ok: false }
@@ -83,7 +83,7 @@ export async function updateProfileAction(_previous, formData) {
   if (name.length < 2) return { error: 'Nama minimal 2 karakter.', ok: false }
   // Prodi lama (sebelum ada dropdown) tetap boleh disimpan apa adanya.
   if (!isValidFakul(prodi) && prodi !== user.prodi) {
-    return { error: 'Pilih program studi dari daftar.', ok: false }
+    return { error: 'Pilih fakultas dari daftar.', ok: false }
   }
   if (whatsapp && !validWhatsApp(whatsapp)) {
     return { error: WHATSAPP_ERROR, ok: false }

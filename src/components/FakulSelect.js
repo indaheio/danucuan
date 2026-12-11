@@ -1,23 +1,19 @@
 import { SelectField } from '@/components/ui'
-import { fakulGroups, fakulOptions } from '@/lib/fakul'
+import { fakulOptions } from '@/lib/fakul'
 
-export function FakulSelect({ defaultValue = '', label = 'Program studi', ...props }) {
+export function FakulSelect({ defaultValue = '', label = 'Fakultas', ...props }) {
   const legacyValue = defaultValue && !fakulOptions.includes(defaultValue) ? defaultValue : null
 
   return (
-    <SelectField defaultValue={defaultValue} label={label} name="fakul" required {...props}>
+    <SelectField defaultValue={defaultValue} label={label} name="prodi" required {...props}>
       <option disabled value="">
-        Pilih Fakultas
+        Pilih fakultas
       </option>
       {legacyValue && <option value={legacyValue}>{legacyValue}</option>}
-      {fakulGroups.map((group) => (
-        <optgroup key={group.faculty} label={group.faculty}>
-          {group.programs.map((program) => (
-            <option key={program} value={program}>
-              {program}
-            </option>
-          ))}
-        </optgroup>
+      {fakulOptions.map((fakultas) => (
+        <option key={fakultas} value={fakultas}>
+          {fakultas}
+        </option>
       ))}
     </SelectField>
   )

@@ -44,7 +44,7 @@ export const Users = {
         }
         // Wajib saat daftar. Tidak dijadikan `required` di field agar akun lama tetap bisa login.
         if (operation === 'create' && !data.prodi) {
-          throw new Error('Program studi wajib diisi.')
+          throw new Error('Fakultas wajib diisi.')
         }
         if (data.whatsapp) {
           data.whatsapp = cleanWhatsApp(data.whatsapp)
