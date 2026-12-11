@@ -197,10 +197,13 @@ function productInput(formData) {
   const deadlineRaw = cleanText(formData.get('preorderDeadline'), 25)
   let preorderDeadline = null
   if (deadlineRaw) {
-    // Input datetime-local dibaca sebagai WIB (UTC+7).
-    const parsed = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(deadlineRaw)
-      ? new Date(`${deadlineRaw}:00+07:00`)
-      : null
+    // Input tanggal (YYYY-MM-DD) dianggap berakhir pukul 23:59 WIB; datetime-local juga diterima.
+    let parsed = null
+    if (/^\d{4}-\d{2}-\d{2}$/.test(deadlineRaw)) {
+      parsed = new Date(`${deadlineRaw}T23:59:00+07:00`)
+    } else if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(deadlineRaw)) {
+      parsed = new Date(`${deadlineRaw}:00+07:00`)
+    }
     if (!parsed || Number.isNaN(parsed.getTime()))
       throw new Error('Format batas waktu PO tidak valid.')
     preorderDeadline = parsed.toISOString()

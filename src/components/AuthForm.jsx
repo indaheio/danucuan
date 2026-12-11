@@ -83,7 +83,7 @@ export function AuthForm({ nextPath }) {
             ? 'Mohon tunggu...'
             : mode === 'login'
               ? 'Masuk ke Danucuan'
-              : 'Buat Akun Buyer'}
+              : 'Buat Akun Pembeli'}
         </Button>
       </form>
     </div>

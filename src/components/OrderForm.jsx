@@ -41,7 +41,7 @@ export function OrderForm({ product, user }) {
     })
     const orderedAt = new Intl.DateTimeFormat('id-ID', {
       dateStyle: 'medium',
-      timeStyle: 'short',
+      timeZone: 'Asia/Jakarta',
       timeZone: 'Asia/Jakarta',
     }).format(new Date(result.at ?? Date.now()))
 

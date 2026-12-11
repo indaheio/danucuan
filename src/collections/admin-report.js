@@ -7,7 +7,7 @@ const isDate = (value) => /^\d{4}-\d{2}-\d{2}$/.test(value ?? '')
 
 const dateTime = new Intl.DateTimeFormat('id-ID', {
   dateStyle: 'short',
-  timeStyle: 'short',
+  timeZone: 'Asia/Jakarta',
   timeZone: 'Asia/Jakarta',
 })
 

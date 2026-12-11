@@ -62,7 +62,7 @@ export default async function SellerOrderDetailPage({ params }) {
                 <dd className="mt-1 font-semibold">
                   {new Intl.DateTimeFormat('id-ID', {
                     dateStyle: 'long',
-                    timeStyle: 'short',
+                    timeZone: 'Asia/Jakarta',
                   }).format(new Date(order.createdAt))}
                 </dd>
               </div>

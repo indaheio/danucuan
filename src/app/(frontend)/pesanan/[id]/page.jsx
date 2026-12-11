@@ -63,9 +63,10 @@ export default async function OrderDetailsPage({ params }) {
               </p>
             </div>
             <p className="text-sm text-danu-muted">
-              {new Intl.DateTimeFormat('id-ID', { dateStyle: 'long', timeStyle: 'short' }).format(
-                new Date(order.createdAt),
-              )}
+              {new Intl.DateTimeFormat('id-ID', {
+                dateStyle: 'long',
+                timeZone: 'Asia/Jakarta',
+              }).format(new Date(order.createdAt))}
             </p>
           </div>
           <div className="grid gap-8 p-6 md:grid-cols-2 md:p-9">

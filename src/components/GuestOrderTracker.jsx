@@ -85,7 +85,7 @@ export function GuestOrderTracker() {
                 Dibuat{' '}
                 {new Intl.DateTimeFormat('id-ID', {
                   dateStyle: 'medium',
-                  timeStyle: 'short',
+                  timeZone: 'Asia/Jakarta',
                 }).format(new Date(order.createdAt))}
               </p>
             </div>
