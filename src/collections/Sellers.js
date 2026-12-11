@@ -35,8 +35,12 @@ export const Sellers = {
         { label: 'Teknik', value: 'teknik' },
       ],
     },
-    { name: 'whatsapp', type: 'text', required: true, maxLength: 20 },
-    { name: 'description', type: 'textarea', maxLength: 300 },
+    {
+      name: 'whatsapp',
+      type: 'text',
+      maxLength: 20,
+      admin: { description: 'Opsional saat daftar. Wajib diisi sebelum bisa menerima pesanan.' },
+    },
     {
       name: 'owner',
       type: 'relationship',

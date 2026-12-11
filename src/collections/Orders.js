@@ -7,6 +7,7 @@ import {
   sellerOwnsOrder,
 } from '../access/appAccess.js'
 import { recordSale, releaseStock, reserveStock } from '../lib/stock.js'
+import { WHATSAPP_ERROR, cleanWhatsApp, isValidWhatsApp } from '../lib/whatsapp.js'
 
 const immutable = { create: () => false, update: () => false }
 const sellerWorkflowAccess = ({ req }) => isAdminRequest(req) || isSellerAccountRequest(req)
@@ -117,6 +118,11 @@ export const Orders = {
                 overrideAccess: true,
                 req,
               })
+          if (!seller.whatsapp) {
+            throw new Error(
+              'Penjual belum melengkapi nomor WhatsApp, jadi pesanan belum bisa dibuat. Coba lagi nanti.',
+            )
+          }
 
         data.orderCode = `DNC-${randomUUID().replaceAll('-', '').slice(0, 8).toUpperCase()}`
         data.productName = product.name
@@ -129,19 +135,20 @@ export const Orders = {
         data.processingStatus = 'waiting'
 
         if (req.user?.collection === 'users') {
-          const buyerWhatsApp = String(req.user.whatsapp ?? data.guestWhatsApp ?? '').trim()
-          if (!/^[0-9+ -]{8,20}$/.test(buyerWhatsApp)) {
-            throw new Error('Nomor WhatsApp wajib diisi untuk mengonfirmasi pesanan.')
+          const buyerWhatsApp = isValidWhatsApp(req.user.whatsapp)
+            ? cleanWhatsApp(req.user.whatsapp)
+            : cleanWhatsApp(data.guestWhatsApp)
+          if (!isValidWhatsApp(buyerWhatsApp)) {
+            throw new Error(`Nomor WhatsApp wajib diisi. ${WHATSAPP_ERROR}`)
           }
           data.buyer = req.user.id
           data.buyerName = req.user.name
           data.buyerWhatsApp = buyerWhatsApp
           data.buyerVerification = normalizeWhatsApp(buyerWhatsApp)
         } else {
-          const guestName = String(data.guestName ?? '').trim()
-          const guestWhatsApp = String(data.guestWhatsApp ?? '').trim()
-          if (guestName.length < 2 || !/^[0-9+ -]{8,20}$/.test(guestWhatsApp)) {
-            throw new Error('Nama dan nomor WhatsApp tamu wajib diisi dengan benar.')
+          const guestWhatsApp = cleanWhatsApp(data.guestWhatsApp)
+          if (guestName.length < 2 || !isValidWhatsApp(guestWhatsApp)) {
+            throw new Error(`Nama wajib diisi. ${WHATSAPP_ERROR}`)
           }
           data.buyerName = guestName
           data.buyerWhatsApp = guestWhatsApp

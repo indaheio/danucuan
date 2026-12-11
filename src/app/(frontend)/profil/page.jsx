@@ -33,7 +33,7 @@ export default async function ProfilePage() {
             user={{
               email: user.email,
               name: user.name ?? '',
-              nim: user.nim ?? '',
+              // nim: user.nim ?? '',
               prodi: user.prodi ?? '',
               whatsapp: user.whatsapp ?? '',
             }}

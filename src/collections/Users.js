@@ -1,9 +1,9 @@
 import { isAdminRequest, isAppUserRequest } from '../access/appAccess.js'
 
 import { isCampusEmail } from '../lib/campus-email.js'
+import { WHATSAPP_ERROR, cleanWhatsApp, isValidWhatsApp } from '../lib/whatsapp.js'
 
 export { CAMPUS_EMAIL_DOMAINS, isCampusEmail } from '../lib/campus-email.js'
-export const isValidNim = (nim) => Boolean(nim && /^[0-9]{8,14}$/.test(nim))
 
 export const Users = {
   slug: 'users',
@@ -46,11 +46,9 @@ export const Users = {
         if (operation === 'create' && !data.prodi) {
           throw new Error('Program studi wajib diisi.')
         }
-        if (data.whatsapp && !/^[0-9+ -]{8,20}$/.test(String(data.whatsapp))) {
-          throw new Error('Nomor WhatsApp tidak valid.')
-        }
-        if (data.nim && !isValidNim(String(data.nim).replace(/\s/g, ''))) {
-          throw new Error('NIM harus berupa 8-14 digit angka.')
+        if (data.whatsapp) {
+          data.whatsapp = cleanWhatsApp(data.whatsapp)
+          if (!isValidWhatsApp(data.whatsapp)) throw new Error(WHATSAPP_ERROR)
         }
         return data
       },
@@ -67,12 +65,7 @@ export const Users = {
       name: 'whatsapp',
       type: 'text',
       maxLength: 20,
-    },
-    {
-      name: 'nim',
-      type: 'text',
-      maxLength: 14,
-      admin: { description: 'NIM mahasiswa (opsional, 8-14 digit).' },
+      admin: { description: 'Nomor WhatsApp 10-13 digit.' },
     },
     {
       name: 'prodi',
@@ -84,13 +77,12 @@ export const Users = {
       name: 'campusVerified',
       type: 'checkbox',
       defaultValue: false,
-      admin: { readOnly: true, description: 'Otomatis: email kampus atau NIM valid.' },
+      admin: { readOnly: true, description: 'Otomatis: terdaftar dengan email kampus.' },
       hooks: {
         beforeChange: [
           ({ originalDoc, siblingData }) => {
             const email = siblingData.email ?? originalDoc?.email
-            const nim = String(siblingData.nim ?? originalDoc?.nim ?? '').replace(/\s/g, '')
-            return isCampusEmail(email) || isValidNim(nim)
+            return isCampusEmail(email)
           },
         ],
       },

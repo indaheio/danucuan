@@ -4,6 +4,7 @@ import { getPayloadClient } from '@/lib/payload'
 import { RATE_LIMIT_MESSAGE, hitRateLimit } from '@/lib/rate-limit'
 import { sellerAuth } from '@/lib/seller-auth'
 import { revalidatePath } from 'next/cache'
+import { WHATSAPP_ERROR, cleanWhatsApp, isValidWhatsApp } from '@/lib/whatsapp'
 
 const facultyValues = [
   'desain-seni-kreatif',
@@ -20,7 +21,7 @@ const cleanText = (value, maxLength) =>
   typeof value === 'string' ? value.trim().slice(0, maxLength) : ''
 const isOneOf = (value, values) => values.includes(value)
 const validEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
-const validWhatsApp = (value) => /^[0-9+ -]{8,20}$/.test(value)
+// const validWhatsApp = (value) => /^[0-9+ -]{8,20}$/.test(value)
 const slugify = (value) =>
   value
     .toLowerCase()
@@ -49,14 +50,14 @@ export async function sellerRegisterAction(_previous, formData) {
   const storeName = cleanText(formData.get('storeName'), 80)
   const email = cleanText(formData.get('email'), 120).toLowerCase()
   const password = cleanText(formData.get('password'), 120)
-  const whatsapp = cleanText(formData.get('whatsapp'), 20)
+  // const whatsapp = cleanText(formData.get('whatsapp'), 20)
   const faculty = cleanText(formData.get('faculty'), 40)
   const description = cleanText(formData.get('description'), 300)
   if (
     storeName.length < 2 ||
     !validEmail(email) ||
     password.length < 8 ||
-    !validWhatsApp(whatsapp) ||
+    // !validWhatsApp(whatsapp) ||
     !isOneOf(faculty, facultyValues)
   ) {
     return { error: 'Lengkapi seluruh data toko dengan benar.', ok: false }
@@ -71,11 +72,65 @@ export async function sellerRegisterAction(_previous, formData) {
       faculty,
       password,
       storeName,
-      whatsapp,
+      // whatsapp,
     })
     return { message: 'Akun penjual berhasil dibuat.', ok: true }
   } catch {
     return { error: 'Akun tidak dapat dibuat. Email atau nama toko mungkin digunakan.', ok: false }
+  }
+}
+
+export async function updateSellerProfileAction(_previous, formData) {
+  const user = await sellerAuth.currentUser()
+  if (!user) return { error: 'Silakan masuk kembali.', ok: false }
+
+  const storeName = cleanText(formData.get('storeName'), 80)
+  const whatsapp = cleanWhatsApp(cleanText(formData.get('whatsapp'), 20))
+  const description = cleanText(formData.get('description'), 300)
+  if (storeName.length < 2) return { error: 'Nama toko minimal 2 karakter.', ok: false }
+  if (whatsapp && !isValidWhatsApp(whatsapp)) return { error: WHATSAPP_ERROR, ok: false }
+  // Nomor yang sudah tersimpan tidak boleh dikosongkan, agar pesanan tetap bisa dikonfirmasi.
+  if (!whatsapp && user.whatsapp) {
+    return { error: 'Nomor WhatsApp tidak boleh dikosongkan.', ok: false }
+  }
+
+  try {
+    const payload = await getPayloadClient()
+    const data = { description, storeName, ...(whatsapp ? { whatsapp } : {}) }
+    await payload.update({
+      collection: 'seller-accounts',
+      data,
+      id: user.id,
+      overrideAccess: false,
+      user,
+    })
+
+    // Profil toko publik (koleksi `sellers`) ikut disinkronkan.
+    const sellers = await payload.find({
+      collection: 'sellers',
+      depth: 0,
+      limit: 1,
+      overrideAccess: false,
+      user,
+      where: { owner: { equals: user.id } },
+    })
+    if (sellers.docs[0]) {
+      await payload.update({
+        collection: 'sellers',
+        data: { description, name: storeName, ...(whatsapp ? { whatsapp } : {}) },
+        id: sellers.docs[0].id,
+        overrideAccess: false,
+        user,
+      })
+    }
+
+    revalidatePath('/penjual', 'layout')
+    return { message: 'Profil toko tersimpan.', ok: true }
+  } catch (error) {
+    return {
+      error: error instanceof Error ? error.message : 'Profil toko tidak dapat disimpan.',
+      ok: false,
+    }
   }
 }
 

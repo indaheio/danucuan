@@ -50,12 +50,15 @@ export function SellerAuthForm() {
           <>
             <Field label="Nama toko / organisasi" name="storeName" required />
             <div className="grid gap-5 sm:grid-cols-2">
-              <SelectField label="Fakultas" name="faculty" required>
-                {Object.entries(facultyLabels).map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label}
+              <SelectField defaultValue="" label="Fakultas" name="faculty" required>
+                <option disabled value="">
+                  Pilih fakultas
                   </option>
-                ))}
+                  {Object.entries(facultyLabels).map(([value, label]) => (
+                    <option key={value} value={value}>
+                      {label}
+                      </option>
+                  ))}
               </SelectField>
               <Field label="WhatsApp" name="whatsapp" placeholder="08xxxxxxxxxx" required />
             </div>

@@ -14,6 +14,7 @@ const portalLinks = [
   { href: '/penjual/produk-saya', label: 'Produk Saya', also: ['/penjual/produk'] },
   { href: '/penjual/pesanan', label: 'Pesanan Masuk' },
   { href: '/penjual/ulasan', label: 'Ulasan' },
+    { href: '/penjual/profil', label: 'Profil Toko' },
 ]
 
 export function SellerHeader({ portal = false }) {
@@ -83,6 +84,7 @@ export function SellerFooter() {
             <Link href="/penjual/dashboard">Dashboard</Link>
             <Link href="/penjual/produk-saya">Produk Saya</Link>
             <Link href="/penjual/pesanan">Pesanan Masuk</Link>
+            <Link href="/penjual/profil">Profil Toko</Link>
           </div>
         </div>
         <div>

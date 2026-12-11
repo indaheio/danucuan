@@ -10,7 +10,13 @@ import {
   validationClasses,
   validationLabels,
 } from '@/lib/order-status'
-import { buyerToSellerMessage, whatsappNumber } from '@/lib/whatsapp'
+// import { buyerToSellerMessage, whatsappNumber } from '@/lib/whatsapp'
+import {
+  WHATSAPP_MAX_DIGITS,
+  WHATSAPP_PATTERN,
+  buyerToSellerMessage,
+  whatsappNumber,
+} from '@/lib/whatsapp'
 
 const initialState = { ok: false }
 
@@ -33,7 +39,10 @@ export function GuestOrderTracker() {
           required
         />
         <Field
-          inputMode="tel"
+          inputMode="numeric"
+          maxLength={WHATSAPP_MAX_DIGITS}
+          pattern={WHATSAPP_PATTERN}
+          title="Nomor WhatsApp 10-13 digit angka"
           label="Nomor WhatsApp pemesan"
           name="buyerWhatsApp"
           placeholder="Nomor yang dipakai saat memesan"

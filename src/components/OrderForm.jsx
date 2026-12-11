@@ -6,7 +6,13 @@ import { createOrderAction } from '@/app/(frontend)/actions'
 import { MinusIcon, PlusIcon } from '@/components/Icons'
 import { Button, Field, StatusMessage } from '@/components/ui'
 import { formatRupiah } from '@/lib/marketplace-shared'
-import { buyerToSellerMessage, whatsappNumber } from '@/lib/whatsapp'
+// import { buyerToSellerMessage, whatsappNumber } from '@/lib/whatsapp'
+import {
+  WHATSAPP_MAX_DIGITS,
+  WHATSAPP_PATTERN,
+  buyerToSellerMessage,
+  whatsappNumber,
+} from '@/lib/whatsapp'
 
 function Row({ children, label }) {
   return (
@@ -160,8 +166,11 @@ export function OrderForm({ product, user }) {
           </StatusMessage>
           {!user.whatsapp && (
             <Field
-              inputMode="tel"
-              label="Nomor WhatsApp untuk pesanan"
+              inputMode="numeric"
+              maxLength={WHATSAPP_MAX_DIGITS}
+              pattern={WHATSAPP_PATTERN}
+              title="Nomor WhatsApp 10-13 digit angka"
+              label="Nomor WhatsApp pemesan"
               name="guestWhatsApp"
               placeholder="08xxxxxxxxxx"
               required
@@ -172,8 +181,11 @@ export function OrderForm({ product, user }) {
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Nama pemesan" name="guestName" placeholder="Nama lengkap" required />
           <Field
-            inputMode="tel"
-            label="Nomor WhatsApp"
+            inputMode="numeric"
+            maxLength={WHATSAPP_MAX_DIGITS}
+            pattern={WHATSAPP_PATTERN}
+            title="Nomor WhatsApp 10-13 digit angka"
+            label="Nomor WhatsApp pemesan"
             name="guestWhatsApp"
             placeholder="08xxxxxxxxxx"
             required

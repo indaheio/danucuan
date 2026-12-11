@@ -1,4 +1,5 @@
 import { adminsOnly, isAdminRequest, isSellerAccountRequest } from '../access/appAccess.js'
+import { WHATSAPP_ERROR, cleanWhatsApp, isValidWhatsApp } from '../lib/whatsapp.js'
 
 const createSellerProfile = async ({ doc, operation, req }) => {
   if (operation !== 'create') return doc
@@ -18,7 +19,7 @@ const createSellerProfile = async ({ doc, operation, req }) => {
           .replace(/[^a-z0-9]+/g, '-')
           .replace(/(^-|-$)/g, '') || 'toko'
       }-${String(doc.id).slice(0, 6)}`,
-      whatsapp: doc.whatsapp,
+      whatsapp: doc.whatsapp || undefined,
     },
     draft: false,
     overrideAccess: true,
@@ -67,8 +68,9 @@ export const SellerAccounts = {
             throw new Error('Kata sandi minimal 8 karakter.')
           }
         }
-        if (data.whatsapp && !/^[0-9+ -]{8,20}$/.test(String(data.whatsapp))) {
-          throw new Error('Nomor WhatsApp tidak valid.')
+        if (data.whatsapp) {
+          data.whatsapp = cleanWhatsApp(data.whatsapp)
+          if (!isValidWhatsApp(data.whatsapp)) throw new Error(WHATSAPP_ERROR)
         }
         return data
       },
@@ -89,7 +91,7 @@ export const SellerAccounts = {
         { label: 'Teknik', value: 'teknik' },
       ],
     },
-    { name: 'whatsapp', type: 'text', required: true, maxLength: 20 },
+    { name: 'whatsapp', type: 'text', maxLength: 20 },
     { name: 'description', type: 'textarea', maxLength: 300 },
   ],
 }
