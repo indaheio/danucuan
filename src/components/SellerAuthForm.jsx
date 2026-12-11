@@ -4,7 +4,6 @@ import { useActionState, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { sellerLoginAction, sellerRegisterAction } from '@/app/(frontend)/penjual/actions'
 import { Button, Field, SelectField, StatusMessage, TextareaField } from '@/components/ui'
-import { CAMPUS_EMAIL_PATTERN } from '@/lib/campus-email'
 import { facultyLabels } from '@/lib/marketplace-shared'
 
 const initialState = { ok: false }
@@ -72,10 +71,8 @@ export function SellerAuthForm() {
           autoComplete="email"
           label="Email"
           name="email"
-          pattern={CAMPUS_EMAIL_PATTERN}
-          placeholder="nama@student.mercubuana.ac.id"
+          placeholder="nama@email.com"
           required
-          // title=""
           type="email"
         />
         <Field

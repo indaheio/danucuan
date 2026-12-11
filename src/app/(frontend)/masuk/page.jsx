@@ -25,7 +25,7 @@ export default async function LoginPage({ searchParams }) {
           />
           <h1 className="mt-7 font-black text-4xl leading-tight md:text-5xl">Masuk atau Daftar</h1>
           <p className="mt-5 max-w-lg text-sm leading-7 text-danu-muted">
-            Gunakan email Universitas Mercu Buana untuk masuk atau membuat akun baru.
+            Gunakan email aktif kamu untuk masuk atau membuat akun baru.
           </p>
         </div>
         <AuthForm nextPath={nextPath} />

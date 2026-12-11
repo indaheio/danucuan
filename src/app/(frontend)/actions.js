@@ -2,7 +2,6 @@
 
 import { cookies } from 'next/headers'
 import { appAuth } from '@/lib/app-auth'
-import { CAMPUS_EMAIL_MESSAGE, isCampusEmail } from '@/lib/campus-email'
 import { getPayloadClient } from '@/lib/payload'
 import { RATE_LIMIT_MESSAGE, hitRateLimit } from '@/lib/rate-limit'
 import { bumpClickCount } from '@/lib/stock'
@@ -19,7 +18,6 @@ export async function loginAction(_previous, formData) {
   if (!validEmail(email) || password.length < 8) {
     return { error: 'Masukkan email dan kata sandi yang valid.', ok: false }
   }
-  if (!isCampusEmail(email)) return { error: CAMPUS_EMAIL_MESSAGE, ok: false }
   if ((await hitRateLimit('login', { limit: 20, windowMs: 10 * 60 * 1000 })).limited) {
     return { error: RATE_LIMIT_MESSAGE, ok: false }
   }
@@ -43,7 +41,6 @@ export async function registerAction(_previous, formData) {
       ok: false,
     }
   }
-  if (!isCampusEmail(email)) return { error: CAMPUS_EMAIL_MESSAGE, ok: false }
   if (prodi.length < 2) {
     return { error: 'Program studi wajib diisi.', ok: false }
   }

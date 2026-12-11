@@ -138,6 +138,7 @@ export const Products = {
         { label: 'Minuman', value: 'minuman' },
         { label: 'Camilan', value: 'camilan' },
         { label: 'Dessert', value: 'dessert' },
+        { label: 'Lainnya', value: 'lainnya '},
       ],
     },
     {

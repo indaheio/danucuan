@@ -71,6 +71,7 @@ export function SellerProductForm({ faculty, product }) {
           <option value="minuman">Minuman</option>
           <option value="camilan">Camilan</option>
           <option value="dessert">Dessert</option>
+          <option value="lainnya">Lainnya</option>
         </SelectField>
         <Field
           defaultValue={product?.stock ?? 0}

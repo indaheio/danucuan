@@ -25,7 +25,7 @@ export default async function HomePage() {
               Selamat Datang di DANUCUAN!
             </h1>
             <p className="mt-6 max-w-2xl text-base leading-8 text-danu-ink/75 md:text-xl">
-              Temukan makanan, minuman, dan camilan dari mahasiswa Universitas Mercu Buana.
+              Temukan makanan, minuman, camilan, dan lainnya dari mahasiswa Universitas Mercu Buana.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button href="/produk">Lihat Produk</Button>

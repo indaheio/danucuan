@@ -10,6 +10,7 @@ export const categoryLabels = {
   dessert: 'Dessert',
   makanan: 'Makanan',
   minuman: 'Minuman',
+  lainnya: 'Lainnya',
 }
 
 export const facultyLabels = {

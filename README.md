@@ -22,7 +22,7 @@
 
 ## Tentang
 
-**Danucuan** (danusan + cuan) mempertemukan mahasiswa yang berjualan makanan, minuman, camilan, dan dessert dengan sesama mahasiswa yang ingin membeli. Tidak ada pembayaran di dalam aplikasi. Pembeli membuat pesanan, lalu pesanan dikonfirmasi dan diselesaikan langsung bersama penjual lewat WhatsApp.
+**Danucuan** mempertemukan mahasiswa yang berjualan makanan, minuman, camilan, dessert, dan lainnya dengan sesama mahasiswa yang ingin membeli. Tidak ada pembayaran di dalam aplikasi. Pembeli membuat pesanan, lalu pesanan dikonfirmasi dan diselesaikan langsung bersama penjual lewat WhatsApp.
 
 Ada tiga peran dalam sistem:
 

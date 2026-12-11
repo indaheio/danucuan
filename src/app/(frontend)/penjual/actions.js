@@ -1,6 +1,5 @@
 'use server'
 
-import { CAMPUS_EMAIL_MESSAGE, isCampusEmail } from '@/lib/campus-email'
 import { getPayloadClient } from '@/lib/payload'
 import { RATE_LIMIT_MESSAGE, hitRateLimit } from '@/lib/rate-limit'
 import { sellerAuth } from '@/lib/seller-auth'
@@ -35,7 +34,6 @@ export async function sellerLoginAction(_previous, formData) {
   if (!validEmail(email) || password.length < 8) {
     return { error: 'Masukkan email dan kata sandi yang valid.', ok: false }
   }
-  if (!isCampusEmail(email)) return { error: CAMPUS_EMAIL_MESSAGE, ok: false }
   if ((await hitRateLimit('seller-login', { limit: 20, windowMs: 10 * 60 * 1000 })).limited) {
     return { error: RATE_LIMIT_MESSAGE, ok: false }
   }
@@ -63,7 +61,6 @@ export async function sellerRegisterAction(_previous, formData) {
   ) {
     return { error: 'Lengkapi seluruh data toko dengan benar.', ok: false }
   }
-  if (!isCampusEmail(email)) return { error: CAMPUS_EMAIL_MESSAGE, ok: false }
   if ((await hitRateLimit('seller-register', { limit: 5, windowMs: 60 * 60 * 1000 })).limited) {
     return { error: RATE_LIMIT_MESSAGE, ok: false }
   }

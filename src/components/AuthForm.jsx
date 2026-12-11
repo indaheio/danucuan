@@ -4,7 +4,6 @@ import { useActionState, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { loginAction, registerAction } from '@/app/(frontend)/actions'
 import { Button, Field, StatusMessage } from '@/components/ui'
-import { CAMPUS_EMAIL_PATTERN } from '@/lib/campus-email'
 
 const initialState = { ok: false }
 
@@ -68,29 +67,21 @@ export function AuthForm({ nextPath }) {
         )}
         <Field
           autoComplete="email"
-          label="Email UMB"
+          label="Email"
           name="email"
-          pattern={CAMPUS_EMAIL_PATTERN}
-          placeholder="nama@student.mercubuana.ac.id"
+          placeholder="nama@email.com"
           required
-          title="Gunakan email @mercubuana.ac.id atau @student.mercubuana.ac.id"
           type="email"
         />
         {mode === 'register' && (
-          <div className="grid gap-2">
-            <Field
-              inputMode="numeric"
-              label="NIM (opsional)"
-              maxLength={14}
-              name="nim"
-              pattern="[0-9]{8,14}"
-              placeholder="Contoh: 41524010001"
-            />
-            <p className="rounded-2xl bg-danu-cream px-4 py-3 text-xs leading-5 text-danu-muted">
-              Pendaftaran hanya untuk email kampus <strong>@mercubuana.ac.id</strong> atau{' '}
-              <strong>@student.mercubuana.ac.id</strong>.
-            </p>
-          </div>
+          <Field
+            inputMode="numeric"
+            label="NIM (opsional)"
+            maxLength={14}
+            name="nim"
+            pattern="[0-9]{8,14}"
+            placeholder="Contoh: 41524010001"
+          />
         )}
         <Field
           autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
