@@ -31,7 +31,7 @@ export default async function SellerOrderDetailPage({ params }) {
       <div className="mx-auto max-w-5xl">
         <SectionHeading
           align="left"
-          description="Periksa kontak buyer, rincian pembelian, dan perbarui alur pengerjaan."
+          description="Periksa kontak pembeli, rincian pembelian, dan perbarui alur pengerjaan."
           eyebrow={order.orderCode}
           title="Detail Pesanan"
         />
@@ -70,9 +70,9 @@ export default async function SellerOrderDetailPage({ params }) {
           </section>
           <aside className="grid content-start gap-6">
             <section className="rounded-[2rem] border-2 border-danu-green bg-danu-green p-6 shadow-danu md:p-8">
-              <p className="font-semibold text-xs uppercase tracking-danu text-danu-cream">
-                Kontak buyer
-              </p>
+              {/* <p className="font-semibold text-xs uppercase tracking-danu text-danu-cream">
+                kontak pembeli
+              </p> */}
               <h2 className="mt-3 font-black text-3xl">{order.buyerName}</h2>
               <p className="mt-2 text-sm">{order.buyerWhatsApp}</p>
               <Button

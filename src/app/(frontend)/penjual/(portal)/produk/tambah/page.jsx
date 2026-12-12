@@ -11,7 +11,7 @@ export default async function AddSellerProductPage() {
       <div className="mx-auto max-w-danu">
         <SectionHeading
           align="left"
-          description="Lengkapi informasi yang dibutuhkan buyer untuk memahami dan memesan produkmu."
+          description="Lengkapi informasi yang dibutuhkan pembeli untuk memahami dan memesan produkmu."
           // eyebrow="Produk baru"
           title="Tambahkan Produk"
         />

@@ -131,6 +131,7 @@ Unggah foto dibatasi 4 MB per file dan sekitar 4,5 MB per request (batas Vercel)
 | `pnpm generate:importmap` | Membuat ulang import map panel admin |
 | `pnpm payload`            | Payload CLI                          |
 | `pnpm format`             | Merapikan kode dengan oxfmt          |
+| `pnpm test`               | Menjalankan tes (node:test)          |
 
 ## Struktur proyek
 

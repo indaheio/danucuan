@@ -7,7 +7,7 @@ export { CAMPUS_EMAIL_DOMAINS, isCampusEmail } from '../lib/campus-email.js'
 
 export const Users = {
   slug: 'users',
-  labels: { singular: 'Buyer', plural: 'Buyers' },
+  labels: { singular: 'Pembeli', plural: 'Pembeli' },
   auth: {
     tokenExpiration: 60 * 60 * 24 * 7,
     maxLoginAttempts: 8,

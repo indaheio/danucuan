@@ -6,7 +6,7 @@ export const buyerSteps = [
 
 export const sellerSteps = [
   'Daftarkan produk lengkap dengan harga, stok, dan jadwal ambil.',
-  'Terima kode pesanan dari buyer melalui WhatsApp.',
+  'Terima kode pesanan dari pembeli melalui WhatsApp.',
   'Validasi pesanan dan siapkan produk sesuai waktu pengambilan.',
 ]
 

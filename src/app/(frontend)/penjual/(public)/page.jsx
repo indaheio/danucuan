@@ -19,7 +19,7 @@ import { MascotBubble } from '@/components/MascotBubble'
 //   {
 //     number: '03',
 //     title: 'Kelola pesanan',
-//     copy: 'Validasi kode buyer, siapkan pesanan, lalu perbarui progresnya.',
+//     copy: 'Validasi kode pesanan, siapkan pesanan, lalu perbarui progresnya.',
 //   },
 // ]
 

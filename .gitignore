@@ -24,4 +24,3 @@ build/
 logs/
 
 .vercel
-.env*
