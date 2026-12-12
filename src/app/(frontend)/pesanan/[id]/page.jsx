@@ -43,7 +43,7 @@ export default async function OrderDetailsPage({ params }) {
   return (
     <div className="px-5 py-14 md:px-8 md:py-20">
       <div className="mx-auto max-w-3xl">
-        <SectionHeading align="left" eyebrow="Detail pesanan" title={order.orderCode} />
+        <SectionHeading align="left" title="Detail Pesanan" />
         <div className="mt-8 overflow-hidden rounded-[2rem] border-3 border-danu-orange bg-white shadow-danu-lg">
           <div className="flex flex-wrap items-center justify-between gap-3 bg-danu-cream p-6">
             <div>
@@ -73,6 +73,10 @@ export default async function OrderDetailsPage({ params }) {
             <div>
               <h2 className="font-bold text-xl">Informasi Pesanan</h2>
               <dl className="mt-5 grid gap-4 text-sm">
+                <div>
+                  <dt className="text-danu-muted">Kode Pesanan</dt>
+                  <dd className="mt-1 font-bold font-mono text-lg">{order.orderCode}</dd>
+                </div>
                 <div>
                   <dt className="text-danu-muted">Produk</dt>
                   <dd className="mt-1 font-semibold">{order.productName}</dd>
