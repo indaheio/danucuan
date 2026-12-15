@@ -50,17 +50,19 @@ export async function sellerRegisterAction(_previous, formData) {
   const storeName = cleanText(formData.get('storeName'), 80)
   const email = cleanText(formData.get('email'), 120).toLowerCase()
   const password = cleanText(formData.get('password'), 120)
-  // const whatsapp = cleanText(formData.get('whatsapp'), 20)
+  const whatsapp = cleanWhatsApp(cleanText(formData.get('whatsapp'), 20))
   const faculty = cleanText(formData.get('faculty'), 40)
   const description = cleanText(formData.get('description'), 300)
   if (
     storeName.length < 2 ||
     !validEmail(email) ||
     password.length < 8 ||
-    // !validWhatsApp(whatsapp) ||
     !isOneOf(faculty, facultyValues)
   ) {
     return { error: 'Lengkapi seluruh data toko dengan benar.', ok: false }
+  }
+  if (!isValidWhatsApp(whatsapp)) {
+    return { error: WHATSAPP_ERROR, ok: false }
   }
   if ((await hitRateLimit('seller-register', { limit: 5, windowMs: 60 * 60 * 1000 })).limited) {
     return { error: RATE_LIMIT_MESSAGE, ok: false }
@@ -72,11 +74,20 @@ export async function sellerRegisterAction(_previous, formData) {
       faculty,
       password,
       storeName,
-      // whatsapp,
+      whatsapp,
     })
     return { message: 'Akun penjual berhasil dibuat.', ok: true }
-  } catch {
-    return { error: 'Akun tidak dapat dibuat. Email atau nama toko mungkin digunakan.', ok: false }
+  } catch (error) {
+    // Error asli dicatat di log server supaya penyebabnya bisa dilacak.
+    console.error('[sellerRegisterAction]', error)
+    const detail = error instanceof Error ? error.message : ''
+    if (/email/i.test(detail)) {
+      return { error: 'Email ini sudah terdaftar. Coba masuk, atau pakai email lain.', ok: false }
+    }
+    return {
+      error: 'Akun tidak dapat dibuat. Coba lagi, atau hubungi admin jika terus gagal.',
+      ok: false,
+    }
   }
 }
 
