@@ -105,10 +105,8 @@ export async function updateProfileAction(_previous, formData) {
     })
     return { message: 'Profil tersimpan.', ok: true }
   } catch (error) {
-    return {
-      error: error instanceof Error ? error.message : 'Profil tidak dapat disimpan.',
-      ok: false,
-    }
+    console.error('[loginAction]', error)
+    return { error: 'Email atau kata sandi tidak sesuai.', ok: false }
   }
 }
 

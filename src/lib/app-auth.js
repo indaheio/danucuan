@@ -29,7 +29,7 @@ export const appAuth = {
       throw new Error('Email atau kata sandi tidak sesuai.')
     }
 
-    ;(await cookies()).set(SESSION_COOKIE, result.token, {
+    ; (await cookies()).set(SESSION_COOKIE, result.token, {
       httpOnly: true,
       maxAge: SESSION_MAX_AGE,
       path: '/',
@@ -39,6 +39,7 @@ export const appAuth = {
     return result.user
   },
 
+  // Daftar tidak otomatis login: pembeli harus masuk manual setelahnya.
   async register(data) {
     const payload = await getPayloadClient()
     await payload.create({
@@ -47,8 +48,8 @@ export const appAuth = {
       overrideAccess: false,
     })
   },
-  
+
   async logout() {
-    ;(await cookies()).delete(SESSION_COOKIE)
+    ; (await cookies()).delete(SESSION_COOKIE)
   },
 }
