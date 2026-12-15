@@ -2,31 +2,32 @@
 
 import { useActionState, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { sellerLoginAction, sellerRegisterAction } from '@/app/(frontend)/penjual/actions'
-import { Button, Field, SelectField, StatusMessage, TextareaField } from '@/components/ui'
-import { facultyLabels } from '@/lib/marketplace-shared'
+import { loginAction, registerAction } from '@/app/(frontend)/actions'
+import { FakulSelect } from '@/components/FakulSelect'
+import { Button, Field, StatusMessage } from '@/components/ui'
 
 const initialState = { ok: false }
 
-export function SellerAuthForm() {
+export function AuthForm({ nextPath = '/' }) {
   const router = useRouter()
   const [mode, setMode] = useState('login')
-  const [loginState, loginAction, loginPending] = useActionState(sellerLoginAction, initialState)
-  const [registerState, registerAction, registerPending] = useActionState(
-    sellerRegisterAction,
+  const [loginState, loginFormAction, loginPending] = useActionState(loginAction, initialState)
+  const [registerState, registerFormAction, registerPending] = useActionState(
+    registerAction,
     initialState,
   )
   const state = mode === 'login' ? loginState : registerState
+  const pending = loginPending || registerPending
 
-  // Login berhasil -> masuk ke dashboard penjual.
+  // Login berhasil -> ke halaman tujuan.
   useEffect(() => {
     if (loginState.ok) {
-      router.replace('/penjual/dashboard')
+      router.replace(nextPath)
       router.refresh()
     }
-  }, [router, loginState.ok])
+  }, [router, loginState.ok, nextPath])
 
-  // Daftar berhasil -> pindah ke tab Masuk, penjual login manual.
+  // Daftar berhasil -> pindah ke tab Masuk, pembeli login manual.
   useEffect(() => {
     if (registerState.ok) setMode('login')
   }, [registerState])
@@ -51,29 +52,14 @@ export function SellerAuthForm() {
           Daftar
         </Button>
       </div>
-      <form action={mode === 'login' ? loginAction : registerAction} className="mt-7 grid gap-5">
+      <form
+        action={mode === 'login' ? loginFormAction : registerFormAction}
+        className="mt-7 grid gap-5"
+      >
         {mode === 'register' && (
           <>
-            <Field label="Nama toko / organisasi" name="storeName" required />
-            <div className="grid gap-5 sm:grid-cols-2">
-              <SelectField defaultValue="" label="Fakultas" name="faculty" required>
-                <option disabled value="">
-                  Pilih fakultas
-                </option>
-                {Object.entries(facultyLabels).map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </SelectField>
-              <Field label="WhatsApp" name="whatsapp" placeholder="08xxxxxxxxxx" required />
-            </div>
-            <TextareaField
-              label="Deskripsi singkat"
-              maxLength={300}
-              name="description"
-              placeholder="Ceritakan organisasi atau danusanmu"
-            />
+            <Field autoComplete="name" label="Nama lengkap" name="name" required />
+            <FakulSelect defaultValue="" />
           </>
         )}
         <Field
@@ -97,12 +83,8 @@ export function SellerAuthForm() {
           <StatusMessage tone="success">{registerState.message}</StatusMessage>
         )}
         {state.error && <StatusMessage tone="error">{state.error}</StatusMessage>}
-        <Button className="w-full" disabled={loginPending || registerPending} type="submit">
-          {loginPending || registerPending
-            ? 'Mohon tunggu...'
-            : mode === 'login'
-              ? 'Masuk ke Portal Penjual'
-              : 'Buat Akun Penjual'}
+        <Button className="w-full" disabled={pending} type="submit">
+          {pending ? 'Mohon tunggu...' : mode === 'login' ? 'Masuk' : 'Buat Akun'}
         </Button>
       </form>
     </div>
