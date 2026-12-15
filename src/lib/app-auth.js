@@ -46,9 +46,8 @@ export const appAuth = {
       data,
       overrideAccess: false,
     })
-    return this.login(data.email, data.password)
   },
-
+  
   async logout() {
     ;(await cookies()).delete(SESSION_COOKIE)
   },

@@ -10,13 +10,7 @@ import {
   validationClasses,
   validationLabels,
 } from '@/lib/order-status'
-// import { buyerToSellerMessage, whatsappNumber } from '@/lib/whatsapp'
-import {
-  WHATSAPP_MAX_DIGITS,
-  WHATSAPP_PATTERN,
-  buyerToSellerMessage,
-  whatsappNumber,
-} from '@/lib/whatsapp'
+import { trackingToSellerMessage, whatsappNumber } from '@/lib/whatsapp'
 
 const initialState = { ok: false }
 
@@ -36,16 +30,6 @@ export function GuestOrderTracker() {
           name="orderCode"
           pattern="DNC-[A-Fa-f0-9]{8}"
           placeholder="DNC-XXXXXXXX"
-          required
-        />
-        <Field
-          inputMode="numeric"
-          maxLength={WHATSAPP_MAX_DIGITS}
-          pattern={WHATSAPP_PATTERN}
-          title="Nomor WhatsApp 10-13 digit angka"
-          label="Nomor WhatsApp pemesan"
-          name="buyerWhatsApp"
-          placeholder="Nomor yang dipakai saat memesan"
           required
         />
         {state.error && <StatusMessage tone="error">{state.error}</StatusMessage>}
@@ -93,10 +77,8 @@ export function GuestOrderTracker() {
           <div className="border-t-2 border-danu-light-green p-6 md:p-8">
             <Button
               className="w-full"
-              href={`https://wa.me/${whatsappNumber(order.sellerWhatsApp)}?text=${buyerToSellerMessage(
+              href={`https://wa.me/${whatsappNumber(order.sellerWhatsApp)}?text=${trackingToSellerMessage(
                 {
-                  buyerName: order.buyerName,
-                  buyerWhatsApp: order.buyerWhatsApp,
                   code: order.code,
                   productName: order.productName,
                   quantity: order.quantity,

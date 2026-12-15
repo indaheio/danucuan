@@ -18,12 +18,18 @@ export function AuthForm({ nextPath }) {
   )
   const state = mode === 'login' ? loginState : registerState
 
+  // Login berhasil -> masuk ke halaman tujuan.
   useEffect(() => {
-    if (state.ok) {
+    if (loginState.ok) {
       router.replace(nextPath)
       router.refresh()
     }
-  }, [nextPath, router, state.ok])
+  }, [nextPath, router, loginState.ok])
+
+  // Daftar berhasil -> pindah ke tab Masuk, user login manual.
+  useEffect(() => {
+    if (registerState.ok) setMode('login')
+  }, [registerState])
 
   return (
     <div className="rounded-[2rem] border-3 border-danu-orange bg-white p-6 shadow-danu-lg md:p-9">
@@ -77,6 +83,9 @@ export function AuthForm({ nextPath }) {
           required
           type="password"
         />
+        {mode === 'login' && registerState.ok && !loginState.error && (
+          <StatusMessage tone="success">{registerState.message}</StatusMessage>
+        )}
         {state.error && <StatusMessage tone="error">{state.error}</StatusMessage>}
         <Button className="w-full" disabled={loginPending || registerPending} type="submit">
           {loginPending || registerPending

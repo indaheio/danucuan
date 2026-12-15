@@ -29,6 +29,12 @@ export function buyerToSellerMessage(order) {
   )
 }
 
+export function trackingToSellerMessage(order) {
+  return encodeURIComponent(
+    `Halo ${order.sellerName}, saya ingin menanyakan pesanan ${order.code}. Produk: ${order.productName}. Jumlah: ${order.quantity}. Total: ${order.totalLabel}.`,
+  )
+}
+
 export function sellerToBuyerMessage(order) {
   return encodeURIComponent(
     `Halo ${order.buyerName} (${order.buyerWhatsApp}), saya dari ${order.sellerName}. Detail pesanan ${order.code}: ${order.quantity}x ${order.productName}, total ${order.totalLabel}. Status validasi: ${order.validationLabel}. Status proses: ${order.processingLabel}.`,

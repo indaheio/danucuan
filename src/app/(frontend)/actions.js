@@ -57,7 +57,7 @@ export async function registerAction(_previous, formData) {
   }
   try {
     await appAuth.register({ email, name, password, prodi })
-    return { message: 'Akun berhasil dibuat. Kamu sudah masuk.', ok: true }
+    return { message: 'Akun berhasil dibuat. Silakan masuk dengan akun barumu.', ok: true }
   } catch {
     return { error: 'Akun tidak dapat dibuat. Email mungkin sudah digunakan.', ok: false }
   }
@@ -226,14 +226,10 @@ export async function createOrderAction(formData) {
 
 export async function trackGuestOrderAction(_previous, formData) {
   const orderCode = cleanText(formData.get('orderCode'), 30).toUpperCase()
-  // const buyerWhatsApp = cleanText(formData.get('buyerWhatsApp'), 20)
-  const buyerWhatsApp = cleanWhatsApp(cleanText(formData.get('buyerWhatsApp'), 20))
-  const buyerVerification = buyerWhatsApp.replace(/\D/g, '')
-  if (!/^DNC-[A-F0-9]{8}$/.test(orderCode) || !validWhatsApp(buyerWhatsApp)) {
-    // return { error: 'Masukkan kode pesanan dan nomor WhatsApp yang valid.', ok: false }
-    return { error: `Masukkan kode pesanan yang valid. ${WHATSAPP_ERROR}`, ok: false }
+  if (!/^DNC-[A-F0-9]{8}$/.test(orderCode)) {
+    return { error: 'Masukkan kode pesanan yang valid, contoh: DNC-1A2B3C4D.', ok: false }
   }
-  // Cegah tebak-tebakan kode pesanan + nomor WhatsApp
+  // Cegah tebak-tebakan kode pesanan
   if ((await hitRateLimit('track', { limit: 10, windowMs: 10 * 60 * 1000 })).limited) {
     return { error: RATE_LIMIT_MESSAGE, ok: false }
   }
@@ -242,19 +238,18 @@ export async function trackGuestOrderAction(_previous, formData) {
     const payload = await getPayloadClient()
     const result = await payload.find({
       collection: 'orders',
-      context: { guestOrderLookup: { buyerVerification, orderCode } },
+      context: { guestOrderLookup: { orderCode } },
       depth: 0,
       limit: 1,
       overrideAccess: false,
       where: { orderCode: { equals: orderCode } },
     })
     const order = result.docs[0]
-    if (!order) return { error: 'Pesanan tidak ditemukan atau data verifikasi salah.', ok: false }
+    if (!order) return { error: 'Pesanan dengan kode tersebut tidak ditemukan.', ok: false }
+    // Hanya data non-pribadi yang dikembalikan: nama & nomor WhatsApp pembeli tidak ikut.
     return {
       ok: true,
       order: {
-        buyerName: order.buyerName,
-        buyerWhatsApp: order.buyerWhatsApp,
         code: order.orderCode,
         createdAt: order.createdAt,
         processingStatus: order.processingStatus,
@@ -267,7 +262,7 @@ export async function trackGuestOrderAction(_previous, formData) {
       },
     }
   } catch {
-    return { error: 'Pesanan tidak ditemukan atau data verifikasi salah.', ok: false }
+    return { error: 'Pesanan dengan kode tersebut tidak ditemukan.', ok: false }
   }
 }
 

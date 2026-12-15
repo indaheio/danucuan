@@ -7,7 +7,7 @@ export default function TrackOrderPage() {
       <div className="mx-auto max-w-3xl">
         <SectionHeading
           align="left"
-          description="Pantau perkembangan pesananmu dan lihat status terbaru hingga pesanan selesai diproses."
+          description="Masukkan kode pesananmu untuk melihat status terbaru hingga pesanan selesai diproses."
           // eyebrow="Tanpa akun"
           title="Lacak Pesanan"
         />

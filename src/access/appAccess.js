@@ -38,17 +38,9 @@ export const sellerCanReadOrder = ({ req }) => {
     const where = { 'product.seller.owner': { equals: req.user.id } }
     return where
   }
+  // Pelacakan tamu: cukup dengan kode pesanan (dibatasi rate limit di server action).
   const lookup = req.context.guestOrderLookup
-
-  if (lookup?.buyerVerification && (lookup.orderCode || lookup.checkoutKey)) {
-    const identity = lookup.orderCode
-      ? { orderCode: { equals: lookup.orderCode } }
-      : { checkoutKey: { equals: lookup.checkoutKey } }
-    const where = {
-      and: [identity, { buyerVerification: { equals: lookup.buyerVerification } }],
-    }
-    return where
-  }
+  if (lookup?.orderCode) return { orderCode: { equals: lookup.orderCode } }
   return false
 }
 
