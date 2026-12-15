@@ -112,7 +112,7 @@ export function OrderForm({ product, user }) {
   return (
     <form action={submit} className="grid gap-5">
       <div>
-        <h1 className="font-black text-3xl">Konfirmasi pesanan</h1>
+        <h1 className="font-black text-3xl">Membuat pesanan</h1>
         <p className="mt-2 text-sm text-danu-muted">
           Cek produk dan jumlahnya, lalu buat kode pesanan untuk dikirim ke penjual.
         </p>
