@@ -76,7 +76,7 @@ export async function sellerRegisterAction(_previous, formData) {
       storeName,
       whatsapp,
     })
-    return { message: 'Akun penjual berhasil dibuat.', ok: true }
+    return { message: 'Akun penjual berhasil dibuat. Silakan masuk dengan akun barumu.', ok: true }
   } catch (error) {
     // Error asli dicatat di log server supaya penyebabnya bisa dilacak.
     console.error('[sellerRegisterAction]', error)

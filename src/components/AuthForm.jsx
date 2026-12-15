@@ -2,31 +2,31 @@
 
 import { useActionState, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { loginAction, registerAction } from '@/app/(frontend)/actions'
-import { Button, Field, StatusMessage } from '@/components/ui'
-import { FakulSelect } from '@/components/FakulSelect'
+import { sellerLoginAction, sellerRegisterAction } from '@/app/(frontend)/penjual/actions'
+import { Button, Field, SelectField, StatusMessage, TextareaField } from '@/components/ui'
+import { facultyLabels } from '@/lib/marketplace-shared'
 
 const initialState = { ok: false }
 
-export function AuthForm({ nextPath }) {
+export function SellerAuthForm() {
   const router = useRouter()
   const [mode, setMode] = useState('login')
-  const [loginState, loginFormAction, loginPending] = useActionState(loginAction, initialState)
-  const [registerState, registerFormAction, registerPending] = useActionState(
-    registerAction,
+  const [loginState, loginAction, loginPending] = useActionState(sellerLoginAction, initialState)
+  const [registerState, registerAction, registerPending] = useActionState(
+    sellerRegisterAction,
     initialState,
   )
   const state = mode === 'login' ? loginState : registerState
 
-  // Login berhasil -> masuk ke halaman tujuan.
+  // Login berhasil -> masuk ke dashboard penjual.
   useEffect(() => {
     if (loginState.ok) {
-      router.replace(nextPath)
+      router.replace('/penjual/dashboard')
       router.refresh()
     }
-  }, [nextPath, router, loginState.ok])
+  }, [router, loginState.ok])
 
-  // Daftar berhasil -> pindah ke tab Masuk, user login manual.
+  // Daftar berhasil -> pindah ke tab Masuk, penjual login manual.
   useEffect(() => {
     if (registerState.ok) setMode('login')
   }, [registerState])
@@ -34,36 +34,46 @@ export function AuthForm({ nextPath }) {
   return (
     <div className="rounded-[2rem] border-3 border-danu-orange bg-white p-6 shadow-danu-lg md:p-9">
       <div className="grid grid-cols-2 rounded-full border-2 border-danu-green bg-white p-1">
-        <button
-          className={`min-h-11 rounded-full font-semibold text-sm ${mode === 'login' ? 'bg-danu-green text-white' : ''}`}
+        <Button
+          className={`w-full ${mode === 'login' ? '' : 'bg-transparent text-danu-ink hover:bg-danu-light-green'}`}
           onClick={() => setMode('login')}
+          tone={mode === 'login' ? 'primary' : 'ghost'}
           type="button"
         >
           Masuk
-        </button>
-        <button
-          className={`min-h-11 rounded-full font-semibold text-sm ${mode === 'register' ? 'bg-danu-green text-white' : ''}`}
+        </Button>
+        <Button
+          className={`w-full ${mode === 'register' ? '' : 'bg-transparent text-danu-ink hover:bg-danu-light-green'}`}
           onClick={() => setMode('register')}
+          tone={mode === 'register' ? 'primary' : 'ghost'}
           type="button"
         >
           Daftar
-        </button>
+        </Button>
       </div>
-
-      <form
-        action={mode === 'login' ? loginFormAction : registerFormAction}
-        className="mt-7 grid gap-5"
-      >
+      <form action={mode === 'login' ? loginAction : registerAction} className="mt-7 grid gap-5">
         {mode === 'register' && (
           <>
-            <Field
-              autoComplete="name"
-              label="Nama lengkap"
-              name="name"
-              placeholder="Nama kamu"
-              required
+            <Field label="Nama toko / organisasi" name="storeName" required />
+            <div className="grid gap-5 sm:grid-cols-2">
+              <SelectField defaultValue="" label="Fakultas" name="faculty" required>
+                <option disabled value="">
+                  Pilih fakultas
+                </option>
+                {Object.entries(facultyLabels).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </SelectField>
+              <Field label="WhatsApp" name="whatsapp" placeholder="08xxxxxxxxxx" required />
+            </div>
+            <TextareaField
+              label="Deskripsi singkat"
+              maxLength={300}
+              name="description"
+              placeholder="Ceritakan organisasi atau danusanmu"
             />
-            <FakulSelect />
           </>
         )}
         <Field
@@ -91,8 +101,8 @@ export function AuthForm({ nextPath }) {
           {loginPending || registerPending
             ? 'Mohon tunggu...'
             : mode === 'login'
-              ? 'Masuk ke Danucuan'
-              : 'Buat Akun Pembeli'}
+              ? 'Masuk ke Portal Penjual'
+              : 'Buat Akun Penjual'}
         </Button>
       </form>
     </div>

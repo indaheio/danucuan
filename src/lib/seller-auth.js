@@ -46,7 +46,6 @@ export const sellerAuth = {
       data,
       overrideAccess: false,
     })
-    return this.login(data.email, data.password)
   },
 
   async logout() {
